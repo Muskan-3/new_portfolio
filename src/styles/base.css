@@ -1,0 +1,399 @@
+/* ---------- Tokens ---------- */
+:root {
+  color-scheme: dark;
+
+  /* palette */
+  --bg: #060606;
+  --surface-1: #101010;
+  --surface-2: #17161a;
+  --surface-3: #1b1b1b;
+  --fg: #ffffff;
+  --muted: #bab8c0;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.4);
+  --red: #f20101; /* accent: display type and decoration */
+  --red-fill: #e00000; /* behind small white text (AA) */
+  --red-text: #ff3b3b; /* small red text on dark surfaces (AA) */
+  --teal: #00bc91; /* text accent */
+  --teal-solid: #00bc91; /* shapes */
+  --violet: #5b5cf0;
+  --yellow: #f3d000;
+  --lime: #b6ff3b;
+  --ink: #0b0b0c; /* text on yellow and white */
+  --glow-teal: rgba(0, 188, 145, 0.1);
+  --glow-red: rgba(242, 1, 1, 0.09);
+  --glass: rgba(12, 12, 13, 0.78);
+  --portrait-fade: rgba(6, 6, 6, 0.85);
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+
+  /* spacing scale */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-24: 96px;
+  --s-32: 128px;
+
+  /* type scale */
+  --h1: clamp(2.5rem, min(1.3rem + 3.6vw, 8.4vh), 4rem);
+  --h2: clamp(2rem, 1.55rem + 1.6vw, 2.75rem);
+  --h3: 1.25rem;
+  --body: 1rem;
+  --small: 0.875rem;
+  --font-head: 'Sora', 'Segoe UI', sans-serif;
+  --font-body: 'Sora', 'Segoe UI', sans-serif;
+  --font-ui: 'Urbanist', 'Segoe UI', sans-serif;
+
+  /* layout */
+  --container: 1200px;
+  --gutter: 24px;
+  --section-y: 112px;
+  --header-h: 80px;
+  --ticker-h: 72px;
+  --radius: 20px;
+  --radius-sm: 12px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f4f1;
+  --surface-1: #ffffff;
+  --surface-2: #efede9;
+  --surface-3: #e9e7e3;
+  --fg: #151417;
+  --muted: #4f4d55;
+  --line: rgba(21, 20, 23, 0.1);
+  --line-strong: rgba(21, 20, 23, 0.4);
+  --red: #e00000;
+  --red-fill: #d30000;
+  --red-text: #b80000;
+  --teal: #00674f;
+  --glow-teal: rgba(0, 188, 145, 0.13);
+  --glow-red: rgba(242, 1, 1, 0.06);
+  --glass: rgba(255, 255, 255, 0.84);
+  --portrait-fade: rgba(246, 244, 241, 0.35);
+  --shadow: 0 20px 48px rgba(40, 30, 20, 0.12);
+}
+
+@media (min-width: 1601px) {
+  :root {
+    --container: 1320px;
+  }
+}
+@media (max-width: 991.98px) {
+  :root {
+    --section-y: 72px;
+  }
+}
+@media (max-width: 767.98px) {
+  :root {
+    --section-y: 56px;
+    --ticker-h: 60px;
+  }
+}
+@media (max-width: 575.98px) {
+  :root {
+    --gutter: 16px;
+  }
+}
+
+/* ---------- Base ---------- */
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--body);
+  font-weight: 300;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+main {
+  display: block;
+  overflow-x: clip;
+}
+main:focus {
+  outline: none;
+}
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h3 {
+  font-size: var(--h3);
+}
+h4 {
+  font-size: 1.125rem;
+}
+p {
+  margin: 0;
+  max-width: 65ch;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+figure {
+  margin: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--red-fill);
+  color: #fff;
+}
+/* Keep a section's eyebrow clear of the header when its padding is shorter. */
+.section {
+  scroll-margin-top: max(0px, calc(var(--header-h) + 16px - var(--section-y)));
+}
+#skills-grid {
+  scroll-margin-top: var(--header-h);
+}
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- Layout ---------- */
+.shell {
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--s-6);
+  row-gap: var(--s-8);
+}
+.grid-12 > * {
+  grid-column: 1 / -1;
+}
+
+.section {
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--section-y);
+}
+/* Soft radial glows bleed past section edges, so there are no seams. */
+.section::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -240px;
+  width: min(1100px, 100vw);
+  height: 760px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+}
+.glow-teal {
+  --glow: var(--glow-teal);
+}
+.glow-teal::before {
+  left: -320px;
+}
+.glow-red {
+  --glow: var(--glow-red);
+}
+.glow-red::before {
+  right: -320px;
+}
+
+/* ---------- Section header ---------- */
+.eyebrow {
+  font-family: var(--font-ui);
+  font-size: var(--small);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+.section-header {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  margin-bottom: var(--s-12);
+}
+.section-header h2 {
+  font-size: var(--h2);
+  letter-spacing: -0.02em;
+}
+.section-header em {
+  font-style: normal;
+  color: var(--red);
+}
+.section-intro {
+  color: var(--muted);
+}
+
+/* ---------- Card ---------- */
+.card {
+  position: relative;
+  min-width: 0;
+  padding: var(--s-8);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--teal-solid) 45%, transparent);
+  box-shadow: 0 0 40px -8px
+    color-mix(in srgb, var(--teal-solid) 30%, transparent);
+}
+.card-action {
+  margin-top: auto;
+}
+@media (max-width: 575.98px) {
+  .card {
+    padding: var(--s-6) var(--s-4);
+  }
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding: var(--s-2) var(--s-6);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: var(--small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.btn-primary,
+.btn-circle-primary {
+  background: var(--red-fill);
+  color: #fff;
+}
+.btn-primary:hover,
+.btn-circle-primary:hover {
+  box-shadow: 0 8px 28px -6px rgba(242, 1, 1, 0.6);
+}
+.btn-outline {
+  border-color: var(--line-strong);
+  color: var(--fg);
+}
+.btn-outline:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.btn-invert {
+  background: #fff;
+  color: var(--ink);
+}
+.btn-invert:hover {
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.5);
+}
+.btn-circle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: 1.125rem;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.btn-circle:not(.btn-circle-primary):hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.btn-circle-primary {
+  border-color: transparent;
+}
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 48px;
+  font-family: var(--font-ui);
+  font-size: var(--small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.text-link:hover {
+  color: var(--teal);
+}
+
+/* ---------- Chips ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.chips li {
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  font-family: var(--font-ui);
+  font-size: var(--small);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

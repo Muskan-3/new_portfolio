@@ -1,0 +1,124 @@
+{
+  "planHash": "e1d0778878f99747c863c55f7581f05d20f015c2754ca3129dbaddaf052d45a1",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-07T07:15:07.7476004Z",
+  "retryCount": 3,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E muskan-portfolio@1.0.0 build\r\n\u003E tsc -b \u0026\u0026 vite build\r\n\r\n\u001B[36mvite v6.4.1 \u001B[32mbuilding for production...\u001B[36m\u001B[39m\r\ntransforming...\r\n\u001B[32m\u2713\u001B[39m 446 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\n\u001B[2mdist/\u001B[22m\u001B[32mindex.html                                \u001B[39m\u001B[1m\u001B[2m  2.15 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:   0.79 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[35massets/index-DM-FXpRT.css                 \u001B[39m\u001B[1m\u001B[2m 45.24 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:   9.50 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/three-stdlib-vendor-BvFE_U-Q.js    \u001B[39m\u001B[1m\u001B[2m  0.28 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:   0.22 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/Scene-XteiEmIR.js                  \u001B[39m\u001B[1m\u001B[2m  6.75 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:   2.63 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/postprocessing-vendor-DcXJRHIQ.js  \u001B[39m\u001B[1m\u001B[2m 63.29 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  15.39 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/fiber-vendor-DB18vP96.js           \u001B[39m\u001B[1m\u001B[2m139.02 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  45.03 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/index-BeISPcXD.js                  \u001B[39m\u001B[1m\u001B[2m312.07 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 107.82 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/three-vendor-Co_7svLW.js           \u001B[39m\u001B[1m\u001B[2m687.65 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 177.27 kB\u001B[22m\r\n\u001B[32m\u2713 built in 6.41s\u001B[39m\r\n",
+        "durationMs": 10659
+      },
+      {
+        "name": "eslint-clean",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E muskan-portfolio@1.0.0 lint\r\n\u003E eslint .\r\n\r\n\r\nC:\\Users\\shriv\\Desktop\\My Portfolio NEW\\src\\contexts\\SkillOrbitContext.tsx\r\n  29:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\r\n\r\n\u2716 1 problem (0 errors, 1 warning)\r\n\r\n",
+        "durationMs": 15704
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E muskan-portfolio@1.0.0 test\r\n\u003E node --test\r\n\r\nTAP version 13\r\n# Subtest: portfolio content includes all requested work and skill groups\r\nok 1 - portfolio content includes all requested work and skill groups\r\n  ---\r\n  duration_ms: 2.7583\r\n  ...\r\n# Subtest: published project links and optimized images are available\r\nok 2 - published project links and optimized images are available\r\n  ---\r\n  duration_ms: 1.8364\r\n  ...\r\n# Subtest: contact details, social links, and local resume are configured\r\nok 3 - contact details, social links, and local resume are configured\r\n  ---\r\n  duration_ms: 1.7402\r\n  ...\r\n1..3\r\n# tests 3\r\n# suites 0\r\n# pass 3\r\n# fail 0\r\n# cancelled 0\r\n# skipped 0\r\n# todo 0\r\n# duration_ms 644.6776\r\n",
+        "durationMs": 5944,
+        "testResults": {
+          "testFramework": "unknown",
+          "runnerDetectedFrom": "none",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      },
+      {
+        "name": "dev-server-serves-home",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\n\u003Chtml lang=\u0022en\u0022\u003E\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#060606\u0022 /\u003E\n    \u003Cmeta\n      name=\u0022description\u0022\n      content=\u0022Portfolio of Muskan Shrivastava \u2014 Full Stack Developer (1 year freelancing). Open for internships.\u0022\n    /\u003E\n    \u003Cmeta property=\u0022og:type\u0022 content=\u0022website\u0022 /\u003E\n    \u003Cmeta\n      property=\u0022og:title\u0022\n      content=\u0022Muskan Shrivastava \u2014 Full Stack Developer\u0022\n    /\u003E\n    \u003Cmeta\n      property=\u0022og:description\u0022\n      content=\u0022Crafting beautiful web experiences \u2014 Muskan Shrivastava, Full Stack Developer.\u0022\n    /\u003E\n    \u003Cmeta property=\u0022og:url\u0022 content=\u0022/\u0022 /\u003E\n    \u003Cmeta property=\u0022og:image\u0022 content=\u0022/images/project-01.webp\u0022 /\u003E\n    \u003Cmeta name=\u0022twitter:card\u0022 content=\u0022summary_large_image\u0022 /\u003E\n    \u003Cmeta\n      name=\u0022twitter:title\u0022\n      content=\u0022Muskan Shrivastava \u2014 Full Stack Developer\u0022\n    /\u003E\n    \u003Cmeta\n      name=\u0022twitter:description\u0022\n      content=\u0022Crafting beautiful web experiences \u2014 Muskan Shrivastava, Full Stack Developer.\u0022\n    /\u003E\n    \u003Cmeta name=\u0022twitter:image\u0022 content=\u0022/images/project-01.webp\u0022 /\u003E\n    \u003Clink rel=\u0022canonical\u0022 href=\u0022/\u0022 /\u003E\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/svg\u002Bxml\u0022 href=\u0022/favicon.svg\u0022 /\u003E\n    \u003Ctitle\u003EMuskan Shrivastava \u2014 Full Stack Developer\u003C/title\u003E\n    \u003Cscript type=\u0022application/ld\u002Bjson\u0022\u003E\n      {\n        \u0022@context\u0022: \u0022https://schema.org\u0022,\n        \u0022@type\u0022: \u0022Person\u0022,\n        \u0022name\u0022: \u0022Muskan Shrivastava\u0022,\n        \u0022jobTitle\u0022: \u0022Full Stack Developer\u0022,\n        \u0022email\u0022: \u0022shrivastavamuskan05@gmail.com\u0022,\n        \u0022telephone\u0022: \u0022\u002B91 90655 62136\u0022,\n        \u0022sameAs\u0022: [\n          \u0022https://github.com/Muskan-3\u0022,\n          \u0022https://www.linkedin.com/in/muskan-shrivastava-75b9a2250/\u0022\n        ]\n      }\n    \u003C/script\u003E\n  \u003C/head\u003E\n  \u003Cbody\u003E\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.tsx\u0022\u003E\u003C/script\u003E\n  \u003C/body\u003E\n\u003C/html\u003E\n\n--- server output ---\n\r\n\u003E muskan-portfolio@1.0.0 dev\r\n\u003E vite --host 127.0.0.1\r\n\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v6.4.1\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m416\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m5173\u001B[22m/\u001B[39m\r\n",
+        "durationMs": 2229
+      }
+    ],
+    "executions": [
+      {
+        "source": "production-build",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "C:\\Users\\shriv\\Desktop\\My Portfolio NEW",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "eslint-clean",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "lint"
+        ],
+        "cwd": "C:\\Users\\shriv\\Desktop\\My Portfolio NEW",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\Users\\shriv\\Desktop\\My Portfolio NEW",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "dev-server-serves-home",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1"
+        ],
+        "cwd": "C:\\Users\\shriv\\Desktop\\My Portfolio NEW",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

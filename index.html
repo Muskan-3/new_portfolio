@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#060606" />
+    <meta
+      name="description"
+      content="Portfolio of Muskan Shrivastava — Full Stack Developer (1 year freelancing). Open for internships."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Muskan Shrivastava" />
+    <meta property="og:locale" content="en_IN" />
+    <meta
+      property="og:title"
+      content="Muskan Shrivastava — Full Stack Developer"
+    />
+    <meta
+      property="og:description"
+      content="Crafting beautiful web experiences — Muskan Shrivastava, Full Stack Developer."
+    />
+    <meta property="og:url" content="%BASE_URL%" />
+    <meta property="og:image" content="%BASE_URL%images/project-01.webp" />
+    <meta
+      property="og:image:alt"
+      content="Preview of a website built by Muskan Shrivastava"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Muskan Shrivastava — Full Stack Developer"
+    />
+    <meta
+      name="twitter:description"
+      content="Crafting beautiful web experiences — Muskan Shrivastava, Full Stack Developer."
+    />
+    <meta name="twitter:image" content="%BASE_URL%images/project-01.webp" />
+    <link rel="canonical" href="%BASE_URL%" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@300;600;700&family=Urbanist:wght@500;600;700&display=swap"
+    />
+    <link rel="preload" as="image" href="%BASE_URL%profile.png" />
+    <script>
+      // Apply the saved theme before first paint.
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('muskan-portfolio-theme') === 'light'
+            ? 'light'
+            : 'dark';
+      } catch {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
+    <title>Muskan Shrivastava — Full Stack Developer</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Muskan Shrivastava",
+        "jobTitle": "Full Stack Developer",
+        "description": "Full Stack Developer with 1 year of freelancing experience, open for internships.",
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Alliance University"
+        },
+        "knowsAbout": [
+          "Web Development",
+          "Cloud",
+          "Shopify",
+          "Digital Marketing",
+          "UI Design"
+        ],
+        "email": "shrivastavamuskan05@gmail.com",
+        "telephone": "+91 90655 62136",
+        "sameAs": [
+          "https://github.com/Muskan-3",
+          "https://www.linkedin.com/in/muskan-shrivastava-75b9a2250/"
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
