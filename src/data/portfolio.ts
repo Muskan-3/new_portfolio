@@ -32,7 +32,7 @@ export const portfolio = {
   heroEyebrow: "HOWDY! I'M MUSKAN",
   hireHeading: 'ANY TIME HIRE ME!',
   about: [
-    'I’m Muskan Shrivastava, a web developer currently pursuing a B.Tech in Information Technology (Cloud specialization) at Alliance University, Bangaluru. I love turning ideas into fast, user-friendly websites — beautiful frontends and cloud-ready backends.',
+    'I’m Muskan Shrivastava, a web developer currently pursuing a B.Tech in Information Technology (Cloud specialization) at Alliance University, Bengaluru. I love turning ideas into fast, user-friendly websites — beautiful frontends and cloud-ready backends.',
     'Outside of code, I design visuals with Canva and run digital ads to help projects reach users. I’m detail-oriented, hardworking, and constantly learning to build better web experiences.',
     'I take on freelance projects and I’m open to internships, collaborations, and new opportunities.',
   ],
@@ -53,7 +53,7 @@ export const portfolio = {
     },
     {
       category: 'Digital Marketing',
-      skills: ['Google Ads', 'Meta Ads', 'Canva', 'Figma(Basics)'],
+      skills: ['Google Ads', 'Meta Ads', 'Canva', 'Figma (Basics)'],
     },
     {
       category: 'Languages',
@@ -62,9 +62,9 @@ export const portfolio = {
   ] satisfies SkillGroup[],
   projects: [
     {
-      title: 'KVS Kabbadi Academy',
+      title: 'KVS Kabaddi Academy',
       description:
-        'A dynamic website for a sports academy featuring user login and live updates.Includes dashboards for enrolled students and Razorpay integration for payments and also added dark mode functionality.',
+        'A dynamic website for a sports academy featuring user login and live updates. Includes dashboards for enrolled students and Razorpay integration for payments and also added dark mode functionality.',
       tags: ['User login', 'Live updates', 'Razorpay', 'Dark mode'],
       liveUrl: 'https://www.kvsacademy.org/',
       githubUrl: 'https://github.com/utsav-18/Kabaddi-Academy',
@@ -73,7 +73,7 @@ export const portfolio = {
     {
       title: 'Zorko',
       description:
-        'freelance project Zorko which is an Indian vegetarian fast-food/quick service restaurant (QSR) brand that also offers franchise chances. Promotes their Franchise outlets and running google ads for marketing and growth.',
+        'Freelance project Zorko, which is an Indian vegetarian fast-food/quick service restaurant (QSR) brand that also offers franchise chances. Promotes their franchise outlets and runs Google Ads for marketing and growth.',
       tags: ['Vegetarian QSR', 'Franchise promotion', 'Google Ads'],
       liveUrl: 'https://zorkofranchise.in/',
       githubUrl: 'https://github.com/Muskan-3/Zorko',
@@ -107,7 +107,7 @@ export const portfolio = {
     {
       title: 'Mint-Media',
       description:
-        'Freelancing project with modern and sleek UI design, promoting digital marketing services',
+        'Freelancing project with modern and sleek UI design, promoting digital marketing services.',
       tags: ['Digital marketing', 'UI design'],
       liveUrl: 'https://mindmintmedia.in',
       githubUrl: 'https://github.com/Manish01137/mind-mint-media',
@@ -116,14 +116,14 @@ export const portfolio = {
     {
       title: 'Workshop for Excel course',
       description:
-        'A creative landing page Developed using node js, with the functionalityof Razorpay integration, timer etc',
+        'A creative landing page developed using Node.js, with the functionality of Razorpay integration, timer, etc.',
       tags: ['Node.js', 'Razorpay', 'Timer'],
       liveUrl: 'https://workshop.aayrahtech.com/',
       githubUrl: 'https://github.com/utsav-18/NodeAndRazorpay',
       image: 'images/project-06.webp',
     },
     {
-      title: 'folklane',
+      title: 'Folklane',
       description:
         'Designed and developed a high-performance digital agency website with responsive layouts, modern UI, SEO optimization, and engaging user experience.',
       tags: ['Digital agency', 'Responsive layouts', 'SEO'],
@@ -152,7 +152,7 @@ export const portfolio = {
       company: 'Creative Web Studio',
       period: '2023 - 2024',
       details:
-        'Developed pixel-perfect UI components, collaborated with designers, and improved site performance',
+        'Developed pixel-perfect UI components, collaborated with designers, and improved site performance.',
     },
     {
       role: 'Full Stack Developer',
@@ -166,11 +166,11 @@ export const portfolio = {
       company: 'Self-Employed',
       period: '2025 - Present',
       details:
-        'Delivered websites and applications for small businesses and startups, focusing on fast, user-friendly, scalable solutions, And most Important Fast builds. I have an experience with Shopify E-commerce webistes and stores.',
+        'Delivered websites and applications for small businesses and startups, focusing on fast, user-friendly, scalable solutions, and most importantly, fast builds. I have experience with Shopify e-commerce websites and stores.',
     },
   ] satisfies ExperienceItem[],
   education:
-    'B.Tech in Information Technology (Cloud specialization) at Alliance University, Bangaluru',
+    'B.Tech in Information Technology (Cloud specialization) at Alliance University, Bengaluru',
   contact: {
     email: 'shrivastavamuskan05@gmail.com',
     phone: '+91 90655 62136',

@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { FiArrowUpRight, FiX } from 'react-icons/fi';
+import { FiArrowUpRight, FiGithub, FiX } from 'react-icons/fi';
 import type { Project } from '../../data/portfolio';
 import { publicAssetPath } from '../../lib/assets';
+import { gsap } from '../../lib/gsap';
 import { lockScroll } from '../../lib/lenis';
+import { ButtonLink } from '../Button';
 
 type ProjectModalProps = {
   project: Project;
@@ -11,6 +13,7 @@ type ProjectModalProps = {
 };
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
+  const backdropRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -18,6 +21,25 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
     const previousFocus = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     const unlock = lockScroll();
+    const tween = gsap
+      .timeline()
+      .from(backdropRef.current, {
+        opacity: 0,
+        duration: 0.35,
+        ease: 'power2.out',
+      })
+      .from(
+        dialogRef.current,
+        { y: 40, opacity: 0, scale: 0.97, duration: 0.6 },
+        0.05,
+      );
+
+    // Everything outside the dialog is hidden from assistive tech while open.
+    const siblings = Array.from(document.body.children).filter(
+      (el) => el !== backdropRef.current && !el.hasAttribute('inert'),
+    );
+    siblings.forEach((el) => el.setAttribute('inert', ''));
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
       if (event.key !== 'Tab' || !dialogRef.current) return;
@@ -36,6 +58,8 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => {
+      tween.kill();
+      siblings.forEach((el) => el.removeAttribute('inert'));
       document.removeEventListener('keydown', handleKeyDown);
       unlock();
       previousFocus?.focus({ preventScroll: true });
@@ -46,6 +70,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   return createPortal(
     <div
       className="modal-backdrop"
+      ref={backdropRef}
       data-lenis-prevent
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -56,6 +81,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
+        aria-describedby="modal-description"
         ref={dialogRef}
       >
         <button
@@ -67,37 +93,40 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
         >
           <FiX aria-hidden="true" />
         </button>
-        <img
-          src={publicAssetPath(project.image, import.meta.env.BASE_URL)}
-          alt={`${project.title} project preview`}
-          width="1200"
-          height="675"
-        />
-        <p className="eyebrow">Project details</p>
-        <h2 id="modal-title">{project.title}</h2>
-        <p className="muted">{project.description}</p>
-        <ul className="chips">
-          {project.tags.map((tag) => (
-            <li key={tag}>{tag}</li>
-          ))}
-        </ul>
-        <div className="button-row">
-          <a
-            className="btn btn-primary"
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Live project <FiArrowUpRight aria-hidden="true" />
-          </a>
-          <a
-            className="btn btn-outline"
-            href={project.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub <FiArrowUpRight aria-hidden="true" />
-          </a>
+        <div className="modal-media">
+          <img
+            src={publicAssetPath(project.image, import.meta.env.BASE_URL)}
+            alt={`${project.title} website preview`}
+            width="1200"
+            height="675"
+          />
+        </div>
+        <div className="modal-body">
+          <p className="eyebrow">Project details</p>
+          <h2 id="modal-title">{project.title}</h2>
+          <p className="muted" id="modal-description">
+            {project.description}
+          </p>
+          <ul className="chips" aria-label="Highlights">
+            {project.tags.map((tag) => (
+              <li key={tag}>{tag}</li>
+            ))}
+          </ul>
+          <div className="button-row">
+            <ButtonLink
+              href={project.liveUrl}
+              target="_blank"
+              label="Live project"
+              icon={<FiArrowUpRight aria-hidden="true" />}
+            />
+            <ButtonLink
+              href={project.githubUrl}
+              target="_blank"
+              variant="outline"
+              label="GitHub"
+              icon={<FiGithub aria-hidden="true" />}
+            />
+          </div>
         </div>
       </div>
     </div>,

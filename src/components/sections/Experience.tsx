@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { FiBookOpen, FiBriefcase } from 'react-icons/fi';
 import { portfolio } from '../../data/portfolio';
 import { gsap } from '../../lib/gsap';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -9,96 +10,108 @@ export default function Experience() {
   const sectionRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
 
+  // The line fills with scroll; each node lights up as the fill reaches it.
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
-
-    const timelines = Array.from(
-      section.querySelectorAll<HTMLElement>('.timeline'),
-    );
-    const items = section.querySelectorAll<HTMLElement>('.timeline-item');
-
     if (reducedMotion) {
-      timelines.forEach((timeline) =>
-        timeline.style.setProperty('--line-progress', '100%'),
-      );
-      items.forEach((item) => item.classList.add('is-active'));
-      return;
+      section.classList.add('timelines-static');
+      return () => section.classList.remove('timelines-static');
     }
-
-    const animations = timelines.map((timeline) =>
-      gsap.to(timeline, {
-        '--line-progress': '100%',
-        ease: 'none',
-        scrollTrigger: {
-          trigger: timeline,
-          start: 'top 72%',
-          end: 'bottom 60%',
-          scrub: true,
-        },
-      }),
-    );
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-active');
-          observer.unobserve(entry.target);
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('.timeline', section).forEach((line) => {
+        gsap.fromTo(
+          line.querySelector('.timeline-fill'),
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: line,
+              start: 'top 60%',
+              end: 'bottom 60%',
+              scrub: 0.6,
+            },
+          },
+        );
+        line.querySelectorAll<HTMLElement>('.timeline-item').forEach((item) => {
+          gsap.to(item, {
+            scrollTrigger: {
+              trigger: item,
+              start: 'top+=28 60%',
+              toggleClass: 'is-active',
+            },
+          });
         });
-      },
-      { threshold: 0.35 },
-    );
-    items.forEach((item) => observer.observe(item));
-
-    return () => {
-      observer.disconnect();
-      animations.forEach((animation) => {
-        animation.scrollTrigger?.kill();
-        animation.kill();
       });
-    };
+    }, section);
+    return () => ctx.revert();
   }, [reducedMotion]);
 
   return (
-    <section className="section glow-red" id="experience" ref={sectionRef}>
+    <section
+      className="section glow-red"
+      id="experience"
+      ref={sectionRef}
+      aria-labelledby="experience-title"
+    >
       <Container>
         <SectionHeader
-          eyebrow="Experience & education"
+          id="experience-title"
+          number="03"
+          eyebrow="Experience & Education"
           title="Work that moves"
           accent="forward"
+          intro="The roles and study that shaped how I design, build and ship."
         />
         <div className="grid-12 timeline-layout">
           <div className="timeline-column">
-            <h3>Experience</h3>
-            <ol className="timeline">
-              {portfolio.experience.map((item) => (
-                <li
-                  className="timeline-item"
-                  key={`${item.company}-${item.role}`}
-                  data-reveal
-                >
-                  <span className="timeline-node" aria-hidden="true" />
-                  <div className="card">
-                    <p className="timeline-period">{item.period}</p>
-                    <h4>{item.role}</h4>
-                    <p className="timeline-company">{item.company}</p>
-                    <p className="muted">{item.details}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <h3 className="timeline-heading">
+              <span className="icon-badge icon-badge-sm">
+                <FiBriefcase aria-hidden="true" />
+              </span>
+              Experience
+            </h3>
+            <div className="timeline">
+              <span className="timeline-fill" aria-hidden="true" />
+              <ol className="timeline-list">
+                {portfolio.experience.map((item) => (
+                  <li
+                    className="timeline-item"
+                    key={`${item.company}-${item.role}`}
+                  >
+                    <span className="timeline-node" aria-hidden="true" />
+                    <div className="card" data-anim="up">
+                      <p className="timeline-period">{item.period}</p>
+                      <h4>{item.role}</h4>
+                      <p className="timeline-company">{item.company}</p>
+                      <p className="muted">{item.details}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
           <div className="timeline-column">
-            <h3>Education</h3>
-            <ol className="timeline">
-              <li className="timeline-item" data-reveal>
-                <span className="timeline-node" aria-hidden="true" />
-                <div className="card">
-                  <p className="timeline-period">Education</p>
-                  <h4>{portfolio.education}</h4>
-                </div>
-              </li>
-            </ol>
+            <h3 className="timeline-heading">
+              <span className="icon-badge icon-badge-sm">
+                <FiBookOpen aria-hidden="true" />
+              </span>
+              Education
+            </h3>
+            <div className="timeline">
+              <span className="timeline-fill" aria-hidden="true" />
+              <ol className="timeline-list">
+                <li className="timeline-item">
+                  <span className="timeline-node" aria-hidden="true" />
+                  <div className="card" data-anim="up">
+                    <p className="timeline-period">B.Tech · In progress</p>
+                    <h4>{portfolio.education}</h4>
+                    <p className="muted">{portfolio.contact.availability}</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
           </div>
         </div>
       </Container>

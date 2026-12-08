@@ -1,65 +1,93 @@
-import {
-  FiArrowUpRight,
-  FiDownload,
-  FiGithub,
-  FiLinkedin,
-} from 'react-icons/fi';
+import { FiDownload, FiGithub, FiLinkedin } from 'react-icons/fi';
 import { portfolio } from '../../data/portfolio';
 import { publicAssetPath } from '../../lib/assets';
+import { ButtonLink } from '../Button';
 import Container from '../Container';
 import SectionHeader from '../SectionHeader';
 
+const base = import.meta.env.BASE_URL;
+const portrait = publicAssetPath(portfolio.portrait, base);
+
 export default function About() {
   return (
-    <section className="section glow-teal" id="about">
+    <section
+      className="section glow-teal"
+      id="about"
+      aria-labelledby="about-title"
+    >
       <Container>
         <SectionHeader
-          eyebrow="A little about me"
+          id="about-title"
+          number="01"
+          eyebrow="About"
           title="About"
           accent="Muskan"
         />
         <div className="grid-12 about-layout">
-          <div className="about-main" data-reveal>
+          <figure className="about-media" data-anim="left">
+            <div className="media-frame">
+              <picture className="parallax-inner" data-parallax>
+                <source
+                  srcSet={portrait.replace(/\.png$/i, '.webp')}
+                  type="image/webp"
+                />
+                <img
+                  src={portrait}
+                  alt={`${portfolio.name} at work`}
+                  width="480"
+                  height="480"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <figcaption className="about-badge" data-overlay>
+              <strong>{portfolio.role}</strong>
+              <span>{portfolio.status.join(' · ')}</span>
+            </figcaption>
+          </figure>
+
+          <div className="about-main">
             <div className="about-copy">
               {portfolio.about.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+                <p key={paragraph} data-anim="up">
+                  {paragraph}
+                </p>
               ))}
             </div>
-            <div className="button-row">
+
+            <div className="card about-education" data-anim="up">
+              <p className="eyebrow">Education</p>
+              <h3>{portfolio.education}</h3>
+              <p className="muted">{portfolio.contact.availability}</p>
+            </div>
+
+            <div className="button-row" data-anim="up">
+              <ButtonLink
+                href={publicAssetPath(portfolio.contact.resumeFile, base)}
+                download={portfolio.contact.resumeFile}
+                label="Download Resume"
+                icon={<FiDownload aria-hidden="true" />}
+              />
               {portfolio.contact.socials.map((social) => (
-                <a
-                  className="btn btn-outline"
-                  href={social.href}
+                <ButtonLink
                   key={social.label}
+                  href={social.href}
                   target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {social.label === 'GitHub' ? (
-                    <FiGithub aria-hidden="true" />
-                  ) : (
-                    <FiLinkedin aria-hidden="true" />
-                  )}
-                  {social.label}
-                  <FiArrowUpRight aria-hidden="true" />
-                </a>
+                  variant="outline"
+                  label={social.label}
+                  aria-label={`${social.label} (opens in a new tab)`}
+                  icon={
+                    social.label === 'GitHub' ? (
+                      <FiGithub aria-hidden="true" />
+                    ) : (
+                      <FiLinkedin aria-hidden="true" />
+                    )
+                  }
+                />
               ))}
             </div>
           </div>
-          <aside className="card about-education" data-reveal>
-            <p className="eyebrow">Education</p>
-            <h3>{portfolio.education}</h3>
-            <p className="muted">{portfolio.contact.availability}</p>
-            <a
-              className="btn btn-primary card-action"
-              href={publicAssetPath(
-                portfolio.contact.resumeFile,
-                import.meta.env.BASE_URL,
-              )}
-              download={portfolio.contact.resumeFile}
-            >
-              Download Resume <FiDownload aria-hidden="true" />
-            </a>
-          </aside>
         </div>
       </Container>
     </section>

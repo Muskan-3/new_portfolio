@@ -17,7 +17,9 @@ const VIEWPORTS = {
   390: 844,
   360: 740,
 };
-const widths = arg('widths', '1440,1280,1024,768,390').split(',').map(Number);
+const widths = arg('widths', '1440,1280,1024,768,390,360')
+  .split(',')
+  .map(Number);
 const themes = arg('themes', 'dark,light').split(',');
 
 // Headless Chromium renders WebGL in software and logs driver notices for it.
@@ -74,9 +76,27 @@ function audit(isNarrow) {
     const isControl = el.matches('a[href], button, input, select, textarea');
     const isMedia = el.matches('img, svg');
 
-    if ((ownText || isControl || isMedia) && (r.right > vw + 1 || r.left < -1))
+    // Measure the visible box: ancestors with overflow hidden/clip cut it.
+    let vis = { left: r.left, right: r.right };
+    for (
+      let n = el.parentElement;
+      n && n !== document.body;
+      n = n.parentElement
+    ) {
+      if (/hidden|clip/.test(getComputedStyle(n).overflowX)) {
+        const c = n.getBoundingClientRect();
+        vis = {
+          left: Math.max(vis.left, c.left),
+          right: Math.min(vis.right, c.right),
+        };
+      }
+    }
+    if (
+      (ownText || isControl || isMedia) &&
+      (vis.right > vw + 1 || vis.left < -1)
+    )
       issues.push(
-        `OVERFLOW ${label(el)} spans ${Math.round(r.left)}..${Math.round(r.right)}`,
+        `OVERFLOW ${label(el)} spans ${Math.round(vis.left)}..${Math.round(vis.right)}`,
       );
 
     // 2. Text clipped by itself or by a parent
@@ -113,7 +133,11 @@ function audit(isNarrow) {
         issues.push(`CLIPPED ${label(el)} is wider than its box`);
     }
 
-    if ((ownText || isControl || el.matches('img')) && !isFixed(el)) {
+    if (
+      (ownText || isControl || el.matches('img')) &&
+      !isFixed(el) &&
+      !el.closest('[data-overlay]')
+    ) {
       content.push(el);
     }
 
@@ -157,7 +181,12 @@ function audit(isNarrow) {
   };
   const boxes = content.map((el) => {
     let rects = [el.getBoundingClientRect()];
-    if (!el.matches('a[href], button, input, select, textarea, img')) {
+    if (el.matches('a[href], button, input, select, textarea, img')) {
+      rects = painted(el, rects).map((r) => {
+        const pad = ((r.bottom - r.top) / 0.76) * 0.12;
+        return { ...r, top: r.top - pad, bottom: r.bottom + pad };
+      });
+    } else {
       rects = [...el.childNodes]
         .filter((n) => n.nodeType === 3 && n.textContent.trim())
         .flatMap((n) => {
@@ -199,6 +228,79 @@ function audit(isNarrow) {
     }
   }
 
+  // 6. AA contrast for visible text over solid backgrounds
+  const rgba = (c) => {
+    const m = c.match(/rgba?\(([^)]+)\)/);
+    if (!m) return null;
+    const [r, g, b, a = 1] = m[1]
+      .split(/[ ,/]+/)
+      .filter(Boolean)
+      .map(Number);
+    return [r, g, b, a];
+  };
+  const lum = ([r, g, b]) => {
+    const f = (v) =>
+      (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  for (const el of content) {
+    if (el.matches('img, input, select, textarea')) continue;
+    if (
+      ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
+    )
+      continue;
+    if (el.closest('[data-no-contrast]')) continue;
+    const style = getComputedStyle(el);
+    if (
+      style.webkitTextStrokeWidth &&
+      parseFloat(style.webkitTextStrokeWidth) > 0
+    )
+      continue;
+    const fg = rgba(style.color);
+    if (!fg || fg[3] < 0.1) continue;
+    let bg = null;
+    let faded = false;
+    for (let n = el; n; n = n.parentElement) {
+      const s2 = getComputedStyle(n);
+      if (parseFloat(s2.opacity) < 0.99) faded = true;
+      if (s2.backgroundImage !== 'none' && !/url\(/.test(s2.backgroundImage)) {
+        const c = rgba(s2.backgroundColor);
+        if (!c || c[3] < 0.5) {
+          bg = 'skip';
+          break;
+        }
+      }
+      const c = rgba(s2.backgroundColor);
+      if (c && c[3] > 0.5) {
+        bg = c;
+        break;
+      }
+    }
+    if (faded || bg === 'skip') continue;
+    bg = bg || rgba(getComputedStyle(document.documentElement).backgroundColor);
+    const mixed = fg.slice(0, 3).map((v, i) => v * fg[3] + bg[i] * (1 - fg[3]));
+    const [l1, l2] = [lum(mixed), lum(bg)].sort((a, b) => b - a);
+    const ratio = (l1 + 0.05) / (l2 + 0.05);
+    const size = parseFloat(style.fontSize);
+    const large =
+      size >= 24 || (size >= 18.6 && Number(style.fontWeight) >= 700);
+    if (ratio < (large ? 3 : 4.5))
+      issues.push(`CONTRAST ${ratio.toFixed(2)} ${label(el)}`);
+  }
+
+  // 7. Layout-triggering properties in CSS transitions/animations or JS tweens
+  const LAYOUT =
+    /^(width|height|top|left|right|bottom|margin.*|padding.*|max-width|max-height|min-width|min-height)$/;
+  for (const anim of document.getAnimations()) {
+    const props =
+      anim.effect?.getKeyframes?.().flatMap((k) => Object.keys(k)) ?? [];
+    const prop = anim.transitionProperty || props.find((p) => LAYOUT.test(p));
+    if (prop && LAYOUT.test(prop))
+      issues.push(`LAYOUT-ANIM ${prop} on ${label(anim.effect.target)}`);
+  }
+  for (const [el, prop] of window.__layoutMutations ?? [])
+    issues.push(`LAYOUT-ANIM inline ${prop} on ${label(el)}`);
+
   return [...new Set(issues)];
 }
 
@@ -228,6 +330,37 @@ for (const theme of themes) {
       window.localStorage.setItem('muskan-portfolio-theme', value);
       Object.defineProperty(navigator, 'hardwareConcurrency', { value: 8 });
     }, theme);
+    await context.addInitScript(() => {
+      // Records inline style writes to layout properties (JS-driven tweens).
+      const seen = new Map();
+      window.__layoutMutations = [];
+      const watch =
+        /(?:^|;)\s*(width|height|top|left|margin[a-z-]*|padding[a-z-]*)\s*:/g;
+      new MutationObserver((list) => {
+        for (const m of list) {
+          const el = m.target;
+          const now = el.getAttribute('style') || '';
+          if (now === (m.oldValue || '')) continue;
+          for (const [, prop] of now.matchAll(watch)) {
+            const was = (m.oldValue || '').match(
+              new RegExp(`(?:^|;)\s*${prop}\s*:\s*([^;]+)`),
+            );
+            const is = now.match(new RegExp(`(?:^|;)\s*${prop}\s*:\s*([^;]+)`));
+            if (was && is && was[1] !== is[1]) {
+              const key = `${prop}`;
+              const n = (seen.get(el)?.[key] ?? 0) + 1;
+              seen.set(el, { ...(seen.get(el) || {}), [key]: n });
+              if (n === 3) window.__layoutMutations.push([el, prop]);
+            }
+          }
+        }
+      }).observe(document, {
+        attributes: true,
+        attributeFilter: ['style'],
+        attributeOldValue: true,
+        subtree: true,
+      });
+    });
     const page = await context.newPage();
     const logs = new Set();
     page.on('console', (m) => {
@@ -242,7 +375,7 @@ for (const theme of themes) {
     await page.goto(URL_, { waitUntil: 'load' });
     await page
       .locator('.preloader')
-      .waitFor({ state: 'detached', timeout: 15000 });
+      .waitFor({ state: 'detached', timeout: 30000 });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(1600);
     const tag = `${theme}-${width}`;

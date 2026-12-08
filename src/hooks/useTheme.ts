@@ -32,7 +32,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       'meta[name="theme-color"]',
     );
     if (themeColor)
-      themeColor.content = theme === 'dark' ? '#060606' : '#f2f1ef';
+      themeColor.content = theme === 'dark' ? '#0b0b0f' : '#f6f5f1';
   }, [theme]);
 
   const toggleTheme = useCallback(() => {

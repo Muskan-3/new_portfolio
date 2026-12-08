@@ -2,6 +2,7 @@ import Lenis from 'lenis';
 import { gsap, ScrollTrigger } from './gsap';
 
 let instance: Lenis | null = null;
+let locks = 0;
 
 export function createSmoothScroll(reducedMotion: boolean) {
   if (reducedMotion) return () => undefined;
@@ -9,23 +10,30 @@ export function createSmoothScroll(reducedMotion: boolean) {
   // Lenis scrolls anchors itself, so repeat the CSS scroll-margin as an offset.
   const anchors = {
     get offset() {
-      // Every section shares one scroll-margin; #home simply clamps to zero.
       const section = document.querySelector('.section');
       return section
         ? -parseFloat(getComputedStyle(section).scrollMarginTop) || 0
         : 0;
     },
   };
-  const lenis = new Lenis({ autoRaf: false, smoothWheel: true, anchors });
+  const lenis = new Lenis({
+    autoRaf: false,
+    lerp: 0.08,
+    wheelMultiplier: 1,
+    smoothWheel: true,
+    anchors,
+  });
   instance = lenis;
-  const updateScroll = () => ScrollTrigger.update();
+  if (locks > 0) lenis.stop();
+
+  const update = () => ScrollTrigger.update();
   const tick = (time: number) => lenis.raf(time * 1000);
-  lenis.on('scroll', updateScroll);
+  lenis.on('scroll', update);
   gsap.ticker.add(tick);
   gsap.ticker.lagSmoothing(0);
 
   return () => {
-    lenis.off('scroll', updateScroll);
+    lenis.off('scroll', update);
     gsap.ticker.remove(tick);
     lenis.destroy();
     instance = null;
@@ -33,17 +41,23 @@ export function createSmoothScroll(reducedMotion: boolean) {
 }
 
 export function scrollToTop() {
-  if (instance) instance.scrollTo(0);
-  else window.scrollTo(0, 0);
+  if (instance) instance.scrollTo(0, { duration: 1.4 });
+  else window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
-/** Freezes page scrolling while a dialog is open. Returns the undo function. */
+/** Freezes page scrolling (dialogs, preloader). Returns the undo function. */
 export function lockScroll() {
-  const previous = document.body.style.overflow;
-  document.body.style.overflow = 'hidden';
+  locks += 1;
+  const root = document.documentElement;
+  root.classList.add('scroll-locked');
   instance?.stop();
+  let released = false;
   return () => {
-    document.body.style.overflow = previous;
+    if (released) return;
+    released = true;
+    locks -= 1;
+    if (locks > 0) return;
+    root.classList.remove('scroll-locked');
     instance?.start();
   };
 }

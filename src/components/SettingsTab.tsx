@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { FiMoon, FiSettings, FiSun, FiX } from 'react-icons/fi';
-import { useTheme } from '../hooks/useTheme';
+import { FiSettings } from 'react-icons/fi';
+import ThemeSwitch from './ThemeSwitch';
 
+/** Small right-edge tab; the gear opens the appearance panel. */
 export default function SettingsTab() {
-  const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const tabRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // React 18 has no boolean `inert` prop; keep the closed panel unfocusable.
+  useEffect(() => {
+    panelRef.current?.toggleAttribute('inert', !open);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -27,7 +33,11 @@ export default function SettingsTab() {
   }, [open]);
 
   return (
-    <div className="settings-widget" ref={rootRef}>
+    <div className={`settings-widget${open ? ' is-open' : ''}`} ref={rootRef}>
+      <div className="settings-panel" id="display-settings" ref={panelRef}>
+        <span className="settings-title">Appearance</span>
+        <ThemeSwitch />
+      </div>
       <button
         type="button"
         className="settings-tab"
@@ -37,25 +47,8 @@ export default function SettingsTab() {
         aria-expanded={open}
         aria-controls="display-settings"
       >
-        {open ? <FiX aria-hidden="true" /> : <FiSettings aria-hidden="true" />}
+        <FiSettings aria-hidden="true" />
       </button>
-      {open && (
-        <div className="settings-panel" id="display-settings">
-          <span>Appearance</span>
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={toggleTheme}
-          >
-            {theme === 'dark' ? (
-              <FiSun aria-hidden="true" />
-            ) : (
-              <FiMoon aria-hidden="true" />
-            )}
-            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-          </button>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,23 +1,30 @@
 import { lazy, Suspense, useRef } from 'react';
 import { FiArrowUpRight, FiDownload } from 'react-icons/fi';
-import { MdWavingHand } from 'react-icons/md';
 import { portfolio } from '../../data/portfolio';
 import { useCan3D } from '../../hooks/useCan3D';
 import { useInView } from '../../hooks/useInView';
+import { usePageVisible } from '../../hooks/usePageVisible';
 import { publicAssetPath } from '../../lib/assets';
+import { ButtonLink } from '../Button';
 import Container from '../Container';
 import Counter from '../Counter';
 
 const HeroScene = lazy(() => import('../../three/HeroScene'));
 
+const base = import.meta.env.BASE_URL;
+const portrait = publicAssetPath(portfolio.portrait, base);
+const portraitWebp = portrait.replace(/\.(png|jpe?g)$/i, '.webp');
+// React 18 only knows the lowercase attribute.
+const highPriority = { fetchpriority: 'high' } as Record<string, string>;
 const roleLine = [portfolio.role, ...portfolio.status].join(' · ');
 
-export default function Hero() {
+export default function Hero({ ready }: { ready: boolean }) {
   const heroRef = useRef<HTMLElement>(null);
   const leftArt = useRef<HTMLDivElement>(null);
   const rightArt = useRef<HTMLDivElement>(null);
   const can3D = useCan3D();
   const inView = useInView(heroRef);
+  const pageVisible = usePageVisible();
 
   return (
     <section
@@ -29,22 +36,29 @@ export default function Hero() {
       {can3D && (
         <div className="hero-canvas" aria-hidden="true">
           <Suspense fallback={null}>
-            <HeroScene anchors={[leftArt, rightArt]} active={inView} />
+            <HeroScene
+              anchors={[leftArt, rightArt]}
+              active={inView && pageVisible}
+              heroRef={heroRef}
+            />
           </Suspense>
         </div>
       )}
       <Container className="hero-inner">
         <div className="hero-head">
           <div className="hero-art hero-art-left" aria-hidden="true">
-            <div ref={leftArt}>
+            <div ref={leftArt} data-intro="art">
               <span className="art-torus" />
             </div>
           </div>
           <div className="hero-title">
-            <p className="eyebrow">
-              {portfolio.heroEyebrow} <MdWavingHand aria-hidden="true" />
+            <p className="eyebrow hero-eyebrow" data-intro="eyebrow">
+              {portfolio.heroEyebrow}
+              <span className="wave" aria-hidden="true">
+                👋
+              </span>
             </p>
-            <h1 id="hero-title">
+            <h1 id="hero-title" data-intro="title">
               <span>
                 Crafting <em>Beautiful</em>
               </span>{' '}
@@ -52,21 +66,21 @@ export default function Hero() {
             </h1>
           </div>
           <div className="hero-art hero-art-right" aria-hidden="true">
-            <div ref={rightArt}>
-              <span className="art-swirl" />
+            <div ref={rightArt} data-intro="art">
+              <span className="art-blob" />
             </div>
           </div>
         </div>
 
-        <div className="hero-grid">
-          <div className="hero-hire">
+        <div className="hero-body">
+          <div className="hero-hire" data-intro="left">
             <h2>{portfolio.hireHeading}</h2>
             <p>
               I build fast, user-friendly websites and cloud-ready backends for
               small businesses and startups.
             </p>
             <p className="hero-role">{roleLine}</p>
-            <a className="hero-work-link" href="#projects" data-magnetic>
+            <a className="work-circle" href="#projects" data-magnetic="0.35">
               <FiArrowUpRight aria-hidden="true" />
               <span>
                 View My
@@ -76,72 +90,77 @@ export default function Hero() {
             </a>
           </div>
 
-          <div className="hero-stage">
-            <svg
-              className="hero-shape"
-              viewBox="0 0 500 500"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <defs>
-                <linearGradient
-                  id="hero-teal"
-                  gradientUnits="userSpaceOnUse"
-                  x1="250"
-                  y1="0"
-                  x2="250"
-                  y2="700"
-                >
-                  <stop offset="0" stopColor="#00bc91" />
-                  <stop offset="0.65" stopColor="#00bc91" />
-                  <stop offset="1" stopColor="#00bc91" stopOpacity="0.2" />
-                </linearGradient>
-              </defs>
-              {/* Circle whose right side runs on as a slanted band. */}
-              <path
-                fill="url(#hero-teal)"
-                d="M250 0A250 250 0 0 1 492.6 189.5L620 700H270L250 500A250 250 0 0 1 250 0Z"
-              />
-            </svg>
-            <figure className="hero-portrait">
-              {/* TODO: replace public/profile.png with a transparent PNG cutout
-                  (at least 1000px tall), then drop the arch mask in hero.css. */}
-              <img
-                src={publicAssetPath(
-                  portfolio.portrait,
-                  import.meta.env.BASE_URL,
-                )}
-                alt={portfolio.name}
-                width="480"
-                height="480"
-              />
-            </figure>
+          <div className="hero-stage" data-intro="stage">
+            <div className="portrait-disc">
+              <svg
+                className="portrait-shape"
+                viewBox="0 0 500 500"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <defs>
+                  <linearGradient
+                    id="band-fade"
+                    gradientUnits="userSpaceOnUse"
+                    x1="0"
+                    y1="250"
+                    x2="0"
+                    y2="760"
+                  >
+                    <stop offset="0" stopColor="var(--teal-shape)" />
+                    <stop offset="0.55" stopColor="var(--teal-shape)" />
+                    <stop
+                      offset="1"
+                      stopColor="var(--teal-shape)"
+                      stopOpacity="0"
+                    />
+                  </linearGradient>
+                </defs>
+                {/* Circle whose right side runs on as a diagonal band. */}
+                <path
+                  fill="url(#band-fade)"
+                  d="M250 0A250 250 0 0 1 492.6 189.5L590 740H350L250 500A250 250 0 0 1 250 0Z"
+                />
+              </svg>
+              {/* TODO: with a transparent PNG cutout of the portrait, drop the
+                  circular mask (.portrait-photo border-radius) in hero.css. */}
+              <picture className="portrait-photo">
+                <source srcSet={portraitWebp} type="image/webp" />
+                <img
+                  src={portrait}
+                  alt={`Portrait of ${portfolio.name}`}
+                  width="480"
+                  height="480"
+                  {...highPriority}
+                />
+              </picture>
+            </div>
           </div>
 
-          <div className="hero-aside">
+          <div className="hero-aside" data-intro="right">
             <div
               className="hero-stats"
               role="group"
               aria-label="Portfolio statistics"
             >
-              {portfolio.stats.map((stat) => (
-                <Counter key={stat.label} {...stat} />
+              {portfolio.stats.map((stat, index) => (
+                <Counter
+                  key={stat.label}
+                  {...stat}
+                  run={ready}
+                  delay={0.9 + index * 0.15}
+                />
               ))}
             </div>
             <div className="hero-cta">
-              <a className="btn btn-primary" href="#contact" data-magnetic>
-                HIRE ME
-              </a>
-              <a
-                className="btn btn-outline"
-                href={publicAssetPath(
-                  portfolio.contact.resumeFile,
-                  import.meta.env.BASE_URL,
-                )}
+              <ButtonLink href="#contact" label="HIRE ME" data-magnetic="0.2" />
+              <ButtonLink
+                href={publicAssetPath(portfolio.contact.resumeFile, base)}
                 download={portfolio.contact.resumeFile}
-              >
-                DOWNLOAD CV <FiDownload aria-hidden="true" />
-              </a>
+                variant="teal"
+                label="DOWNLOAD CV"
+                icon={<FiDownload aria-hidden="true" />}
+              />
             </div>
           </div>
         </div>

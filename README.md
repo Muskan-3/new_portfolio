@@ -47,14 +47,19 @@ npm run shots   # needs `npm run dev` running on port 5173
 themes and reports overflow, overlap, clipped text, small touch targets and
 console messages. Run `npx playwright install chromium` once beforehand.
 
-## Design system
+## Design system and motion
 
-Colour, spacing and type tokens for both themes are in
-[`src/styles/base.css`](./src/styles/base.css). Page width comes from the
-`Container` component.
-
-The tests cover the portfolio inventory, project links and images, contact
-details, portrait, and resume placeholder.
+- Colour, spacing, type and motion tokens for both themes live in
+  [`src/styles/base.css`](./src/styles/base.css); the 3D scene uses the same
+  palette from [`src/three/palette.ts`](./src/three/palette.ts).
+- Shared building blocks: `Container`, `SectionHeader` (numbered eyebrow),
+  `Button`/`ButtonLink` (rolling label), `ArrowCircle`, one `.card` style.
+- All scroll motion is in [`src/lib/motion.ts`](./src/lib/motion.ts): add
+  `data-split` to a heading, `data-anim="up|left|right"` to a block,
+  `data-parallax` to an image wrapper, `data-tilt` or `data-magnetic` to an
+  element. Content is visible without JavaScript and with reduced motion.
+- Lenis smooth scrolling is synced to GSAP's ticker in
+  [`src/lib/lenis.ts`](./src/lib/lenis.ts).
 
 ## Deployment
 
@@ -85,6 +90,7 @@ base URL. Build with `npm run build` and publish the contents of `dist/`.
   ID, and key as required.
 - Verify the Folklane GitHub URL if it should not reuse the Excel workshop
   repository.
-- Replace `profile.png` with a transparent cutout at least 1000px tall, then
-  remove the arch mask in `src/styles/hero.css`.
-- Google Fonts are loaded remotely; system fallbacks are defined in CSS.
+- Replace `profile.png` (and `profile.webp`) with a transparent cutout at
+  least 1200px tall, then remove the circular mask on `.portrait-photo` in
+  `src/styles/hero.css`. Regenerate `public/og-image.jpg` if the photo changes.
+- Fonts (Sora, Urbanist) are self-hosted through Fontsource with `font-display: swap`.

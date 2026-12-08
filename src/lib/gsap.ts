@@ -1,6 +1,10 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
-export { gsap, ScrollTrigger };
+/** One ease language for the whole site. */
+gsap.defaults({ ease: 'power3.out', duration: 0.9 });
+
+export { gsap, ScrollTrigger, SplitText };

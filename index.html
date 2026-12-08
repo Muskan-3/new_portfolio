@@ -1,29 +1,39 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#060606" />
+    <title>Muskan Shrivastava — Full Stack Developer</title>
     <meta
       name="description"
-      content="Portfolio of Muskan Shrivastava — Full Stack Developer (1 year freelancing). Open for internships."
+      content="Portfolio of Muskan Shrivastava, a Full Stack Developer with 1+ year of freelancing. Fast, user-friendly websites and cloud-ready backends. Open for internships."
     />
+    <meta name="author" content="Muskan Shrivastava" />
+    <meta name="theme-color" content="#0b0b0f" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="canonical" href="https://muskan-3d-portfolio.vercel.app/" />
+
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Muskan Shrivastava" />
     <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://muskan-3d-portfolio.vercel.app/" />
     <meta
       property="og:title"
       content="Muskan Shrivastava — Full Stack Developer"
     />
     <meta
       property="og:description"
-      content="Crafting beautiful web experiences — Muskan Shrivastava, Full Stack Developer."
+      content="Crafting beautiful web experiences: fast, user-friendly websites and cloud-ready backends."
     />
-    <meta property="og:url" content="%BASE_URL%" />
-    <meta property="og:image" content="%BASE_URL%images/project-01.webp" />
+    <meta
+      property="og:image"
+      content="https://muskan-3d-portfolio.vercel.app/og-image.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Preview of a website built by Muskan Shrivastava"
+      content="Muskan Shrivastava, Full Stack Developer, open for internships"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
@@ -32,18 +42,26 @@
     />
     <meta
       name="twitter:description"
-      content="Crafting beautiful web experiences — Muskan Shrivastava, Full Stack Developer."
+      content="Crafting beautiful web experiences: fast, user-friendly websites and cloud-ready backends."
     />
-    <meta name="twitter:image" content="%BASE_URL%images/project-01.webp" />
-    <link rel="canonical" href="%BASE_URL%" />
-    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta
+      name="twitter:image"
+      content="https://muskan-3d-portfolio.vercel.app/og-image.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Muskan Shrivastava, Full Stack Developer, open for internships"
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@300;600;700&family=Urbanist:wght@500;600;700&display=swap"
+      rel="preload"
+      as="image"
+      href="/profile.webp"
+      type="image/webp"
+      fetchpriority="high"
     />
-    <link rel="preload" as="image" href="%BASE_URL%profile.png" />
     <script>
       // Apply the saved theme before first paint.
       try {
@@ -55,26 +73,33 @@
         document.documentElement.dataset.theme = 'dark';
       }
     </script>
-    <title>Muskan Shrivastava — Full Stack Developer</title>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Muskan Shrivastava",
+        "url": "https://muskan-3d-portfolio.vercel.app/",
+        "image": "https://muskan-3d-portfolio.vercel.app/profile.webp",
         "jobTitle": "Full Stack Developer",
-        "description": "Full Stack Developer with 1 year of freelancing experience, open for internships.",
+        "description": "Full Stack Developer with 1+ year of freelancing experience, open for internships.",
         "alumniOf": {
           "@type": "CollegeOrUniversity",
           "name": "Alliance University"
         },
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Bengaluru",
+          "addressCountry": "IN"
+        },
         "knowsAbout": [
           "Web Development",
+          "Full Stack Development",
           "Cloud",
           "Shopify",
           "Digital Marketing",
           "UI Design"
         ],
-        "email": "shrivastavamuskan05@gmail.com",
+        "email": "mailto:shrivastavamuskan05@gmail.com",
         "telephone": "+91 90655 62136",
         "sameAs": [
           "https://github.com/Muskan-3",
@@ -84,6 +109,17 @@
     </script>
   </head>
   <body>
+    <noscript>
+      <style>
+        .preloader {
+          display: none;
+        }
+      </style>
+      <p style="padding: 24px; text-align: center">
+        This portfolio needs JavaScript. You can reach Muskan at
+        shrivastavamuskan05@gmail.com.
+      </p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
