@@ -2,6 +2,9 @@ import Lenis from 'lenis';
 import { gsap, ScrollTrigger } from './gsap';
 
 let instance: Lenis | null = null;
+
+/** easeOutExpo-like curve shared by anchor and back-to-top scrolls. */
+const easeOut = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 let locks = 0;
 
 export function createSmoothScroll(reducedMotion: boolean) {
@@ -9,6 +12,8 @@ export function createSmoothScroll(reducedMotion: boolean) {
 
   // Lenis scrolls anchors itself, so repeat the CSS scroll-margin as an offset.
   const anchors = {
+    duration: 1.2,
+    easing: easeOut,
     get offset() {
       const section = document.querySelector('.section');
       return section
@@ -41,7 +46,7 @@ export function createSmoothScroll(reducedMotion: boolean) {
 }
 
 export function scrollToTop() {
-  if (instance) instance.scrollTo(0, { duration: 1.4 });
+  if (instance) instance.scrollTo(0, { duration: 1.2, easing: easeOut });
   else window.scrollTo({ top: 0, behavior: 'auto' });
 }
 

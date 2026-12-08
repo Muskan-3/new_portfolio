@@ -4,17 +4,16 @@ import { publicAssetPath } from '../../lib/assets';
 import { ButtonLink } from '../Button';
 import Container from '../Container';
 import SectionHeader from '../SectionHeader';
+import Glow from '../Glow';
 
 const base = import.meta.env.BASE_URL;
 const portrait = publicAssetPath(portfolio.portrait, base);
 
 export default function About() {
   return (
-    <section
-      className="section glow-teal"
-      id="about"
-      aria-labelledby="about-title"
-    >
+    <section className="section" id="about" aria-labelledby="about-title">
+      <Glow tone="teal" at="top-left" />
+      <Glow tone="blue" at="bottom-right" />
       <Container>
         <SectionHeader
           id="about-title"
@@ -34,8 +33,8 @@ export default function About() {
                 <img
                   src={portrait}
                   alt={`${portfolio.name} at work`}
-                  width="480"
-                  height="480"
+                  width="1200"
+                  height="1500"
                   loading="lazy"
                   decoding="async"
                 />

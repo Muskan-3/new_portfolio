@@ -7,7 +7,7 @@ import {
   FiX,
 } from 'react-icons/fi';
 import { portfolio } from '../data/portfolio';
-import { gsap } from '../lib/gsap';
+import { gsap, ScrollTrigger } from '../lib/gsap';
 import { lockScroll } from '../lib/lenis';
 import { navItems } from '../lib/nav';
 import { ArrowCircle, RollText } from './Button';
@@ -24,8 +24,26 @@ export default function Header() {
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Scroll state: blurred bar, hide on the way down, active section.
+  // Section offsets are measured on refresh/resize only, so scrolling never
+  // reads layout.
   useEffect(() => {
     let lastY = window.scrollY;
+    let tops: [string, number][] = [];
+    let maxScroll = 0;
+    const measure = () => {
+      tops = navItems.flatMap(([, href]) => {
+        const section = document.querySelector(href);
+        return section
+          ? [
+              [
+                href.slice(1),
+                section.getBoundingClientRect().top + window.scrollY,
+              ],
+            ]
+          : [];
+      }) as [string, number][];
+      maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    };
     const update = () => {
       const y = window.scrollY;
       setScrolled(y > 24);
@@ -34,23 +52,23 @@ export default function Header() {
         setHidden(delta > 0 && y > 240);
         lastY = y;
       }
-      const marker = window.innerHeight * 0.4;
+      const marker = y + window.innerHeight * 0.4;
       let current = 'home';
-      for (const [, href] of navItems) {
-        const section = document.querySelector(href);
-        if (section && section.getBoundingClientRect().top <= marker)
-          current = href.slice(1);
-      }
-      const atEnd =
-        window.innerHeight + y >= document.documentElement.scrollHeight - 4;
-      setActiveSection(atEnd ? 'contact' : current);
+      for (const [id, top] of tops) if (top <= marker) current = id;
+      setActiveSection(y >= maxScroll - 4 ? 'contact' : current);
     };
-    update();
+    const refresh = () => {
+      measure();
+      update();
+    };
+    refresh();
+    ScrollTrigger.addEventListener('refresh', refresh);
     window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', refresh);
     return () => {
+      ScrollTrigger.removeEventListener('refresh', refresh);
       window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      window.removeEventListener('resize', refresh);
     };
   }, []);
 
@@ -167,7 +185,7 @@ export default function Header() {
               <span className="btn btn-primary">
                 <RollText>CONTACT ME</RollText>
               </span>
-              <ArrowCircle className="arrow-circle-red" />
+              <ArrowCircle />
             </a>
             <button
               type="button"

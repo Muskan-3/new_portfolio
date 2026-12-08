@@ -14,6 +14,7 @@ import { publicAssetPath } from '../../lib/assets';
 import { Button, ButtonLink } from '../Button';
 import Container from '../Container';
 import SectionHeader from '../SectionHeader';
+import Glow from '../Glow';
 
 type Field = 'name' | 'email' | 'service' | 'message';
 type Form = Record<Field, string>;
@@ -100,11 +101,9 @@ export default function Contact() {
     ) : null;
 
   return (
-    <section
-      className="section glow-teal"
-      id="contact"
-      aria-labelledby="contact-title"
-    >
+    <section className="section" id="contact" aria-labelledby="contact-title">
+      <Glow tone="teal" at="top-left" />
+      <Glow tone="red" at="bottom-right" />
       <Container>
         <SectionHeader
           id="contact-title"

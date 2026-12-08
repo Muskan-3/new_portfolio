@@ -5,6 +5,7 @@ import Container from '../Container';
 import SectionHeader from '../SectionHeader';
 import ProjectCard from './ProjectCard';
 import ProjectModal from './ProjectModal';
+import Glow from '../Glow';
 
 const total = portfolio.projects.length;
 
@@ -43,10 +44,12 @@ export default function Projects() {
 
   return (
     <section
-      className="section section-alt glow-teal"
+      className="section section-alt"
       id="projects"
       aria-labelledby="projects-title"
     >
+      <Glow tone="teal" at="top-right" />
+      <Glow tone="red" at="bottom-left" />
       <Container>
         <SectionHeader
           id="projects-title"

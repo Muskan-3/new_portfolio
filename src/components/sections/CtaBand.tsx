@@ -17,7 +17,7 @@ export default function CtaBand() {
           <span className="btn btn-invert">
             <RollText>{portfolio.cta.action}</RollText>
           </span>
-          <ArrowCircle className="arrow-circle-invert" />
+          <ArrowCircle />
         </a>
       </Container>
     </section>

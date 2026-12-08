@@ -53,6 +53,15 @@
       content="Muskan Shrivastava, Full Stack Developer, open for internships"
     />
 
+    <!-- First paint is already the page colour; never a white flash. -->
+    <style>
+      html {
+        background: #0b0b0f;
+      }
+      html[data-theme='light'] {
+        background: #f6f5f1;
+      }
+    </style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link
@@ -63,6 +72,8 @@
       fetchpriority="high"
     />
     <script>
+      // The loader always opens onto the hero, so never restore a scroll.
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       // Apply the saved theme before first paint.
       try {
         document.documentElement.dataset.theme =
@@ -120,7 +131,26 @@
         shrivastavamuskan05@gmail.com.
       </p>
     </noscript>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Same markup as components/Preloader.tsx, so the loader is on screen
+           from the first paint and React takes it over without a change. -->
+      <div class="preloader" role="status" aria-label="Loading portfolio">
+        <div class="pl-top"></div>
+        <div class="pl-bottom"></div>
+        <div class="pl-band-wrap" aria-hidden="true">
+          <div class="pl-band">
+            <div class="pl-track">
+              <span class="pl-word">Loading</span
+              ><span class="pl-word">Loading</span
+              ><span class="pl-word">Loading</span
+              ><span class="pl-word">Loading</span
+              ><span class="pl-word">Loading</span>
+            </div>
+          </div>
+        </div>
+        <p class="pl-meta" aria-hidden="true"><span>0</span>%</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -124,11 +124,13 @@
   transform: rotate(-20deg) scaleY(0.84);
 }
 .art-blob {
-  border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%;
+  /* Rounded cube, the 2D stand-in for the 3D one */
+  border-radius: 24%;
   background:
-    radial-gradient(circle at 32% 28%, #ffffffb0, transparent 26%),
-    radial-gradient(circle at 70% 80%, #8f1f24, transparent 60%), #e8484e;
-  transform: scale(0.86) rotate(12deg);
+    radial-gradient(circle at 30% 24%, #ffffffa0, transparent 30%),
+    linear-gradient(145deg, #ff7a7f, #e8484e 45%, #8f1f24);
+  box-shadow: inset -10px -12px 24px #6e151a80;
+  transform: scale(0.72) rotate(18deg);
 }
 
 /* Body: hire block, portrait stage, stats */
@@ -335,7 +337,7 @@
   overflow: hidden;
   border-radius: 50%;
   background: var(--surface-2);
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow);
 }
 .portrait-photo img {
   display: block;

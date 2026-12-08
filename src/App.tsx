@@ -4,6 +4,7 @@ import Cursor from './components/Cursor';
 import Footer from './components/Footer';
 import Header from './components/Header';
 import Preloader from './components/Preloader';
+import ScrollProgress from './components/ScrollProgress';
 import ScrollProvider from './components/ScrollProvider';
 import SettingsTab from './components/SettingsTab';
 import About from './components/sections/About';
@@ -15,7 +16,7 @@ import Projects from './components/sections/Projects';
 import Skills from './components/sections/Skills';
 import Ticker from './components/sections/Ticker';
 import { useReducedMotion } from './hooks/useReducedMotion';
-import { initPointerEffects, initScrollMotion, playIntro } from './lib/motion';
+import { initPointerEffects, initScrollMotion } from './lib/motion';
 
 export default function App() {
   const mainRef = useRef<HTMLElement>(null);
@@ -24,6 +25,7 @@ export default function App() {
   const reveal = useCallback(() => setReady(true), []);
 
   // Scroll reveals, magnetic buttons and tilt (all off for reduced motion).
+  // The hero intro is part of the preloader's exit timeline.
   useEffect(() => {
     const root = mainRef.current;
     if (!root || reducedMotion) return;
@@ -35,15 +37,11 @@ export default function App() {
     };
   }, [reducedMotion]);
 
-  useEffect(() => {
-    if (!ready || reducedMotion) return;
-    return playIntro();
-  }, [ready, reducedMotion]);
-
   return (
     <>
       <ScrollProvider />
       <Preloader onReveal={reveal} />
+      <ScrollProgress />
       <Cursor />
       <a className="skip-link" href="#main-content">
         Skip to content

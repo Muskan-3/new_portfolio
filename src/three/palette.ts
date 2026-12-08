@@ -8,6 +8,8 @@ export const palette = {
     node: '#c9c8d2',
     ring: '#3a3a46',
     key: '#f3f2ee',
+    bg: '#0b0b0f',
+    bg2: '#101015',
   },
   light: {
     red: '#e0474d',
@@ -17,5 +19,7 @@ export const palette = {
     node: '#8f8f9c',
     ring: '#d6d4cd',
     key: '#ffffff',
+    bg: '#f6f5f1',
+    bg2: '#efeee9',
   },
 } as const;

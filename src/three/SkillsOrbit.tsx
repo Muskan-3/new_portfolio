@@ -117,6 +117,18 @@ function Orbit({ count, activeIndex, theme }: OrbitProps & { theme: Theme }) {
   );
 }
 
+/**
+ * Compiles the shaders as soon as the scene mounts (during the preloader),
+ * so the first visible frame does not stall the scroll.
+ */
+function Warmup() {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    gl.compile(scene, camera);
+  }, [gl, scene, camera]);
+  return null;
+}
+
 export default function SkillsOrbit({
   active,
   ...props
@@ -132,6 +144,7 @@ export default function SkillsOrbit({
       <ambientLight intensity={theme === 'dark' ? 0.9 : 1.3} />
       <directionalLight position={[3, 4, 5]} intensity={1.8} />
       <Orbit {...props} theme={theme} />
+      <Warmup />
     </Canvas>
   );
 }

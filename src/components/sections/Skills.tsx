@@ -18,6 +18,7 @@ import { usePageVisible } from '../../hooks/usePageVisible';
 import { ArrowCircle } from '../Button';
 import Container from '../Container';
 import SectionHeader from '../SectionHeader';
+import Glow from '../Glow';
 
 const SkillsOrbit = lazy(() => import('../../three/SkillsOrbit'));
 
@@ -93,10 +94,12 @@ export default function Skills() {
 
   return (
     <section
-      className="section section-alt glow-red"
+      className="section section-alt"
       id="skills"
       aria-labelledby="skills-title"
     >
+      <Glow tone="red" at="top-right" />
+      <Glow tone="teal" at="bottom-left" />
       <Container>
         <SectionHeader
           id="skills-title"

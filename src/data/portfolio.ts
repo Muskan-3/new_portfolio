@@ -36,7 +36,7 @@ export const portfolio = {
     'Outside of code, I design visuals with Canva and run digital ads to help projects reach users. I’m detail-oriented, hardworking, and constantly learning to build better web experiences.',
     'I take on freelance projects and I’m open to internships, collaborations, and new opportunities.',
   ],
-  portrait: 'profile.png',
+  portrait: 'profile.jpg',
   skills: [
     {
       category: 'Frontend Development',

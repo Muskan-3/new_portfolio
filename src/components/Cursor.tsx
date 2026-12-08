@@ -21,8 +21,8 @@ export default function Cursor() {
     gsap.set([dot, ring], { xPercent: -50, yPercent: -50 });
     const dotX = gsap.quickTo(dot, 'x', { duration: 0.08, ease: 'none' });
     const dotY = gsap.quickTo(dot, 'y', { duration: 0.08, ease: 'none' });
-    const ringX = gsap.quickTo(ring, 'x', { duration: 0.5 });
-    const ringY = gsap.quickTo(ring, 'y', { duration: 0.5 });
+    const ringX = gsap.quickTo(ring, 'x', { duration: 0.35 });
+    const ringY = gsap.quickTo(ring, 'y', { duration: 0.35 });
 
     let state = '';
     const move = (event: PointerEvent) => {

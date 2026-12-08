@@ -1,3 +1,23 @@
+/* ---------- Fonts ---------- */
+/* Arial resized to the web fonts' metrics (measured), so the swap from the
+   fallback to Sora / Urbanist does not move any text. */
+@font-face {
+  font-family: 'Sora Fallback';
+  src: local('Arial');
+  size-adjust: 111.33%;
+  ascent-override: 87.13%;
+  descent-override: 26.05%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Urbanist Fallback';
+  src: local('Arial');
+  size-adjust: 94.39%;
+  ascent-override: 100.64%;
+  descent-override: 26.48%;
+  line-gap-override: 0%;
+}
+
 /* ---------- Tokens ---------- */
 /* Color system. Dark is the default; light is tuned for the same contrast. */
 :root {
@@ -24,6 +44,7 @@
 
   --glow-teal: rgba(61, 219, 176, 0.1);
   --glow-red: rgba(232, 72, 78, 0.08);
+  --glow-blue: rgba(108, 140, 255, 0.05);
   --glass: rgba(20, 20, 26, 0.72);
   --header-bg: rgba(11, 11, 15, 0.72);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -53,9 +74,9 @@
   --h3: 1.25rem;
   --body: 1rem;
   --small: 0.875rem;
-  --font-head: 'Sora Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-body: 'Sora Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-ui: 'Urbanist Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-head: 'Sora Variable', 'Sora Fallback', system-ui, sans-serif;
+  --font-body: 'Sora Variable', 'Sora Fallback', system-ui, sans-serif;
+  --font-ui: 'Urbanist Variable', 'Urbanist Fallback', system-ui, sans-serif;
 
   /* layout */
   --container: 1200px;
@@ -84,8 +105,9 @@
   --teal-shape: #3ddbb0;
   --blue: #3a57d6;
   --amber: #f2c14e;
-  --glow-teal: rgba(61, 219, 176, 0.14);
+  --glow-teal: rgba(61, 219, 176, 0.1);
   --glow-red: rgba(232, 72, 78, 0.07);
+  --glow-blue: rgba(91, 122, 245, 0.05);
   --glass: rgba(255, 255, 255, 0.78);
   --header-bg: rgba(246, 245, 241, 0.78);
   --shadow-sm: 0 1px 2px rgba(21, 21, 26, 0.06);
@@ -241,41 +263,73 @@ img {
 }
 
 .section {
+  /* Each section starts in its neighbour's colour and fades into its own
+     over --blend, so --bg / --bg-2 changes never show as a line. */
+  --tone: var(--bg);
+  --from: var(--tone);
+  --blend: 180px;
   position: relative;
   isolation: isolate;
+  overflow: clip;
   padding-block: var(--section-y);
-  background: var(--bg);
+  background: linear-gradient(var(--from), var(--tone) var(--blend));
   /* keep the eyebrow clear of the header when padding is shorter */
   scroll-margin-top: max(0px, calc(var(--header-h) + 16px - var(--section-y)));
 }
 .section-alt {
-  background: var(--bg-2);
+  --tone: var(--bg-2);
 }
-.section + .section {
-  border-top: 1px solid var(--border);
+.section:not(.section-alt) + .section-alt {
+  --from: var(--bg);
 }
-/* Soft radial glows blend the sections; overflow is clipped by main. */
-.section::before {
-  content: '';
+.section-alt + .section:not(.section-alt) {
+  --from: var(--bg-2);
+}
+/* Soft lights. They fade to nothing inside their own box, and the box stays
+   inside the section, so clipping never shows an edge. */
+.section-glow {
   position: absolute;
   z-index: -1;
-  top: -200px;
-  width: min(1100px, 100vw);
-  height: 720px;
+  width: min(1000px, 120vw);
+  height: 640px;
+  max-height: 70%;
   pointer-events: none;
   background: radial-gradient(closest-side, var(--glow), transparent);
+}
+.section-glow[data-glow^='top'] {
+  top: 0;
+}
+.section-glow[data-glow^='bottom'] {
+  bottom: 0;
+}
+.section-glow[data-glow$='left'] {
+  left: max(-360px, -30vw);
+}
+.section-glow[data-glow$='right'] {
+  right: max(-360px, -30vw);
 }
 .glow-teal {
   --glow: var(--glow-teal);
 }
-.glow-teal::before {
-  left: -360px;
-}
 .glow-red {
   --glow: var(--glow-red);
 }
-.glow-red::before {
-  right: -360px;
+.glow-blue {
+  --glow: var(--glow-blue);
+}
+
+/* Page progress: a hairline from teal to red. */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 120;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--teal), var(--red));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
 }
 #skills-grid {
   scroll-margin-top: calc(var(--header-h) + 16px);
@@ -364,9 +418,6 @@ img {
 }
 .card-action {
   margin-top: auto;
-}
-:root[data-theme='light'] .card {
-  box-shadow: var(--shadow);
 }
 @media (max-width: 575.98px) {
   .card {
@@ -501,17 +552,44 @@ img {
   transform: none;
 }
 
-/* Pill joined to a round arrow */
+/* One pill with the round arrow inset at its right end */
 .btn-pair {
+  --pair-bg: var(--red-strong);
+  --pair-fg: var(--on-red);
   display: inline-flex;
   align-items: center;
+  gap: var(--s-3);
+  padding: 4px 4px 4px var(--s-6);
+  border-radius: 999px;
+  background: var(--pair-bg);
+  color: var(--pair-fg);
+  transition:
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
 }
 .btn-pair .btn {
-  border-radius: 999px 0 0 999px;
-  padding-right: var(--s-4);
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
 }
 .btn-pair .arrow-circle {
-  margin-left: -1px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: color-mix(in srgb, var(--pair-fg) 16%, transparent);
+  color: inherit;
+}
+.btn-pair:hover {
+  background: color-mix(in srgb, var(--pair-bg) 88%, #000);
+  box-shadow: 0 12px 30px -10px
+    color-mix(in srgb, var(--pair-bg) 70%, transparent);
+}
+.btn-pair:hover .arrow-circle {
+  background: var(--pair-fg);
+  color: var(--pair-bg);
 }
 .arrow-circle {
   display: inline-grid;
@@ -534,32 +612,14 @@ img {
 .btn-pair:hover .arrow-circle svg {
   transform: rotate(45deg);
 }
-:is(a, button):hover > .arrow-circle {
+:is(a, button):not(.btn-pair):hover > .arrow-circle {
   border-color: var(--red);
   background: var(--red-strong);
   color: var(--on-red);
 }
-.arrow-circle-red {
-  border-color: transparent;
-  background: var(--red-strong);
-  color: var(--on-red);
-}
-.btn-pair:hover .arrow-circle-red,
-.btn-pair:hover .btn-primary {
-  background: color-mix(in srgb, var(--red-strong) 88%, #000);
-}
-.btn-pair-invert .btn {
-  background: var(--ink);
-  color: #f3f2ee;
-}
-.arrow-circle-invert {
-  border-color: transparent;
-  background: var(--ink);
-  color: #f3f2ee;
-}
-.btn-pair-invert:hover .arrow-circle-invert {
-  background: #f3f2ee;
-  color: var(--ink);
+.btn-pair-invert {
+  --pair-bg: var(--ink);
+  --pair-fg: #f3f2ee;
 }
 
 .btn-circle {

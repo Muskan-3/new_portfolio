@@ -129,8 +129,8 @@ export default function Hero({ ready }: { ready: boolean }) {
                 <img
                   src={portrait}
                   alt={`Portrait of ${portfolio.name}`}
-                  width="480"
-                  height="480"
+                  width="1200"
+                  height="1500"
                   {...highPriority}
                 />
               </picture>
@@ -148,7 +148,7 @@ export default function Hero({ ready }: { ready: boolean }) {
                   key={stat.label}
                   {...stat}
                   run={ready}
-                  delay={0.9 + index * 0.15}
+                  delay={1.7 + index * 0.15}
                 />
               ))}
             </div>

@@ -5,6 +5,7 @@ import { gsap } from '../../lib/gsap';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import Container from '../Container';
 import SectionHeader from '../SectionHeader';
+import Glow from '../Glow';
 
 export default function Experience() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -30,7 +31,7 @@ export default function Experience() {
               trigger: line,
               start: 'top 60%',
               end: 'bottom 60%',
-              scrub: 0.6,
+              scrub: 1,
             },
           },
         );
@@ -50,11 +51,13 @@ export default function Experience() {
 
   return (
     <section
-      className="section glow-red"
+      className="section"
       id="experience"
       ref={sectionRef}
       aria-labelledby="experience-title"
     >
+      <Glow tone="red" at="top-left" />
+      <Glow tone="blue" at="bottom-right" />
       <Container>
         <SectionHeader
           id="experience-title"

@@ -22,7 +22,7 @@
   background: var(--glass);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-sm);
 }
 .about-badge strong {
   font-family: var(--font-head);
@@ -553,7 +553,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-6);
-  background: var(--surface-2);
 }
 .contact-list {
   display: grid;

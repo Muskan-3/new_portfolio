@@ -1,22 +1,21 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import {
-  Environment,
-  Lightformer,
-  MeshDistortMaterial,
-} from '@react-three/drei';
+import { Environment, Lightformer, RoundedBox } from '@react-three/drei';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import {
   CatmullRomCurve3,
+  Color,
+  Fog,
   Group,
   PerspectiveCamera,
+  PointLight,
   Vector2,
   Vector3,
 } from 'three';
 import { gsap } from '../lib/gsap';
+import { heroCamera, sceneTint, type SceneTone } from '../lib/scene';
 import { useTheme, type Theme } from '../hooks/useTheme';
 import { palette } from './palette';
-import Particles from './Particles';
 
 type Anchors = [RefObject<HTMLDivElement>, RefObject<HTMLDivElement>];
 
@@ -28,6 +27,58 @@ const path = new CatmullRomCurve3([
   new Vector3(-0.4, -2, 7.6),
 ]);
 const look = new Vector3();
+
+type Colors = (typeof palette)[Theme];
+type Key = keyof Colors;
+/** Left light, right light and fog colour for each section's tone. */
+const tones: Record<SceneTone, [Key, Key, Key]> = {
+  hero: ['teal', 'red', 'bg'],
+  about: ['teal', 'blue', 'bg'],
+  skills: ['red', 'teal', 'bg2'],
+  experience: ['red', 'blue', 'bg'],
+  projects: ['teal', 'red', 'bg2'],
+  contact: ['teal', 'red', 'bg'],
+};
+const toneList = Object.values(tones);
+const a = new Color();
+const b = new Color();
+
+/** Lights and fog ease between section tones as the page scrolls. */
+function Tint({ colors }: { colors: Colors }) {
+  const left = useRef<PointLight>(null);
+  const right = useRef<PointLight>(null);
+  const fog = useMemo(() => new Fog(colors.bg, 9, 18), [colors.bg]);
+  const scene = useThree((state) => state.scene);
+  const current = useRef(sceneTint.index);
+
+  useEffect(() => {
+    scene.fog = fog;
+    return () => {
+      scene.fog = null;
+    };
+  }, [scene, fog]);
+
+  useFrame((_, delta) => {
+    current.current +=
+      (sceneTint.index - current.current) * Math.min(delta * 3, 1);
+    const at = Math.min(Math.max(current.current, 0), toneList.length - 1);
+    const from = toneList[Math.floor(at)];
+    const to = toneList[Math.min(Math.floor(at) + 1, toneList.length - 1)];
+    const t = at - Math.floor(at);
+    const mix = (target: Color, index: number) =>
+      target.copy(a.set(colors[from[index]])).lerp(b.set(colors[to[index]]), t);
+    if (left.current) mix(left.current.color, 0);
+    if (right.current) mix(right.current.color, 1);
+    mix(fog.color, 2);
+  });
+
+  return (
+    <>
+      <pointLight ref={left} position={[-5, 1, 3]} intensity={18} />
+      <pointLight ref={right} position={[5, -1, 3]} intensity={18} />
+    </>
+  );
+}
 
 /** Places each shape over its DOM anchor, so layout is owned by CSS. */
 function Shapes({
@@ -60,6 +111,8 @@ function Shapes({
     const view = camera as PerspectiveCamera;
     const p = progress.value;
     path.getPointAt(p, view.position);
+    // Pushed in before the reveal, easing back to rest as the hero opens.
+    view.position.z -= heroCamera.zoom * 1.4;
     look.set(0, -p * 0.8, 0);
     view.lookAt(look);
 
@@ -112,19 +165,18 @@ function Shapes({
         </mesh>
       </group>
       <group ref={right}>
-        <mesh>
-          <icosahedronGeometry args={[0.78, 24]} />
-          <MeshDistortMaterial
+        {/* Glossy rounded cube: same material family as the teal torus. */}
+        <RoundedBox args={[1.08, 1.08, 1.08]} radius={0.24} smoothness={6}>
+          <meshPhysicalMaterial
             color={colors.red}
-            distort={0.42}
-            speed={1.4}
-            roughness={0.14}
-            metalness={0.2}
+            roughness={0.12}
+            metalness={0.25}
             clearcoat={1}
-            clearcoatRoughness={0.08}
+            clearcoatRoughness={0.06}
+            iridescence={0.35}
             envMapIntensity={1.1}
           />
-        </mesh>
+        </RoundedBox>
       </group>
     </>
   );
@@ -149,7 +201,7 @@ export default function HeroScene({
     if (!hero) return;
     const tween = gsap.to(progress, {
       value: 1,
-      ease: 'power2.inOut',
+      ease: 'none',
       scrollTrigger: {
         trigger: hero,
         start: 'top top',
@@ -169,6 +221,11 @@ export default function HeroScene({
       dpr={[1, 2]}
       gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
       frameloop={active ? 'always' : 'never'}
+      // Transparent, and faded in on its first frame if it mounts late.
+      onCreated={({ gl }) => {
+        gl.setClearColor(0x000000, 0);
+        gsap.from(gl.domElement, { opacity: 0, duration: 0.9 });
+      }}
     >
       <ambientLight intensity={theme === 'dark' ? 0.35 : 0.9} />
       <directionalLight
@@ -176,8 +233,7 @@ export default function HeroScene({
         intensity={1.6}
         color={colors.key}
       />
-      <pointLight position={[-5, 1, 3]} intensity={18} color={colors.teal} />
-      <pointLight position={[5, -1, 3]} intensity={18} color={colors.red} />
+      <Tint colors={colors} />
       <Environment resolution={64}>
         <Lightformer
           intensity={2.6}
@@ -199,7 +255,6 @@ export default function HeroScene({
         />
       </Environment>
       <Shapes anchors={anchors} theme={theme} progress={progress} />
-      <Particles count={40} color={colors.teal} />
       {theme === 'dark' && (
         <EffectComposer multisampling={4}>
           <Bloom luminanceThreshold={0.85} intensity={0.28} mipmapBlur />

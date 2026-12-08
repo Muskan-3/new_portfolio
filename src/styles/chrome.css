@@ -401,7 +401,7 @@
 /* ---------- Preloader ---------- */
 .preloader {
   --pl-coral: #e94b52;
-  --pl-ink: #0a0a0e;
+  --pl-ink: #0a0a0e; /* text on the band */
   --pl-font: clamp(3rem, 13vw, 11rem);
   --pl-band-h: max(22vh, calc(var(--pl-font) * 1.4));
   position: fixed;
@@ -417,7 +417,8 @@
   left: 0;
   right: 0;
   height: 50.5%;
-  background: var(--pl-ink);
+  /* Same colour as the page, so the split opens with no colour jump. */
+  background: var(--bg);
 }
 .pl-top {
   top: 0;
@@ -444,9 +445,14 @@
   overflow: hidden;
   background: var(--pl-coral);
 }
+/* Odd number of copies, centred, so the middle word starts dead centre. */
+.pl-track {
+  display: flex;
+  flex: none;
+}
 .pl-word {
-  /* Letter-spacing trails the last letter, so pad the start to stay centred. */
-  padding-left: 0.08em;
+  /* Letter-spacing trails the last letter; pad so each copy stays centred. */
+  padding-inline: 0.48em 0.4em;
   color: var(--pl-ink);
   font-family: var(--font-head);
   font-size: var(--pl-font);
