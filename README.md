@@ -1,5 +1,7 @@
 # Muskan Shrivastava — Portfolio
 
+**Live:** [muskanshrivastava.me](https://muskanshrivastava.me)
+
 A responsive, single-page portfolio built with React 18, strict TypeScript,
 Vite, Tailwind CSS, GSAP/ScrollTrigger, Lenis, and React Three Fiber. The
 WebGL scene is lazy-loaded on capable devices; the site is static and can be
