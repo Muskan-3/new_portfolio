@@ -1,5 +1,4 @@
 import { gsap, ScrollTrigger, SplitText } from './gsap';
-import { heroCamera, sceneTint, sceneTones } from './scene';
 
 /** Clamped so triggers near the end of the page still fire. */
 const START = 'clamp(top 85%)';
@@ -95,20 +94,6 @@ export function initScrollMotion(root: HTMLElement) {
         },
       );
     });
-
-    // The 3D scene's lights ease towards the tone of the section coming in.
-    sceneTones.slice(1).forEach((tone, index) => {
-      const section = root.querySelector<HTMLElement>(`#${tone}`);
-      if (!section) return;
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top bottom',
-        end: 'top center',
-        onUpdate: (self) => {
-          sceneTint.index = index + self.progress;
-        },
-      });
-    });
   }, root);
 
   // One refresh, once fonts and images have settled the layout.
@@ -127,86 +112,6 @@ export function initScrollMotion(root: HTMLElement) {
     alive = false;
     ctx.revert();
   };
-}
-
-/**
- * Adds the hero reveal to the loader's master timeline at `at`: the page
- * under the opening panels scales in, then the canvas, the nav and the hero
- * blocks follow, each overlapping the last by about 0.4s.
- */
-export function addHeroIntro(tl: gsap.core.Timeline, at: number | string) {
-  const q = (selector: string) => gsap.utils.toArray<HTMLElement>(selector);
-  const ease = 'power3.out';
-  const inner = q('.hero-inner');
-  const canvas = q('.hero-canvas');
-
-  tl.addLabel('hero', at)
-    .fromTo(
-      inner,
-      { scale: 1.06, opacity: 0, willChange: 'transform, opacity' },
-      {
-        scale: 1,
-        opacity: 1,
-        duration: 1.1,
-        ease,
-        clearProps: 'transform,opacity,willChange',
-      },
-      'hero',
-    )
-    .fromTo(
-      canvas,
-      { opacity: 0 },
-      { opacity: 1, duration: 1.1, ease, clearProps: 'opacity' },
-      'hero+=0.15',
-    )
-    .fromTo(
-      heroCamera,
-      { zoom: 1 },
-      { zoom: 0, duration: 1.8, ease: 'power3.out' },
-      'hero+=0.15',
-    )
-    .from(
-      q('[data-intro="nav"]'),
-      { y: -24, opacity: 0, duration: 0.8, stagger: 0.06, ease },
-      'hero+=0.3',
-    );
-
-  const title = document.querySelector<HTMLElement>('[data-intro="title"]');
-  if (title) {
-    const split = SplitText.create(title, {
-      type: 'lines,chars',
-      mask: 'lines',
-    });
-    tl.from(
-      split.chars,
-      {
-        yPercent: 100,
-        opacity: 0,
-        duration: 1,
-        stagger: 0.025,
-        ease,
-        onComplete: () => split.revert(),
-      },
-      'hero+=0.5',
-    );
-  }
-
-  tl.from(
-    q('[data-intro="eyebrow"]'),
-    { y: 24, opacity: 0, duration: 0.8, ease },
-    'hero+=0.7',
-  )
-    .from(
-      q('[data-intro="left"] > *'),
-      { x: -32, opacity: 0, duration: 0.9, stagger: 0.08, ease },
-      'hero+=0.95',
-    )
-    .from(
-      q('[data-intro="right"] > *'),
-      { x: 32, opacity: 0, duration: 0.9, stagger: 0.08, ease },
-      'hero+=1.3',
-    );
-  return tl;
 }
 
 /** Magnetic pull for [data-magnetic] and 3D tilt for [data-tilt]. */

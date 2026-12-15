@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { palette } from '../three/palette';
 
 export type Theme = 'light' | 'dark';
 
@@ -31,8 +32,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const themeColor = document.querySelector<HTMLMetaElement>(
       'meta[name="theme-color"]',
     );
-    if (themeColor)
-      themeColor.content = theme === 'dark' ? '#0b0b0f' : '#f6f5f1';
+    if (themeColor) themeColor.content = palette[theme].bg;
   }, [theme]);
 
   const toggleTheme = useCallback(() => {

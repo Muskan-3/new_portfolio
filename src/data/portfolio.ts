@@ -29,7 +29,7 @@ export const portfolio = {
   role: 'Full Stack Developer',
   status: ['Freelance', 'Open for internships'],
   tagline: 'Crafting beautiful web experiences',
-  heroEyebrow: "HOWDY! I'M MUSKAN",
+  heroEyebrow: "HELLO! I'M MUSKAN",
   hireHeading: 'ANY TIME HIRE ME!',
   about: [
     'I’m Muskan Shrivastava, a web developer currently pursuing a B.Tech in Information Technology (Cloud specialization) at Alliance University, Bengaluru. I love turning ideas into fast, user-friendly websites — beautiful frontends and cloud-ready backends.',
@@ -188,8 +188,8 @@ export const portfolio = {
     ] satisfies SocialLink[],
   },
   stats: [
-    { value: 1, label: 'Years Freelancing', prefix: '', suffix: '+' },
-    { value: 8, label: 'Completed Projects', prefix: '', suffix: '' },
+    { value: 2, label: 'Years Freelancing', prefix: '', suffix: '+' },
+    { value: 20, label: 'Projects Deployed', prefix: '', suffix: '+' },
     { value: 3, label: 'Roles', prefix: '', suffix: '' },
   ],
   services: [

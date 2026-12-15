@@ -3,27 +3,18 @@ import { gsap, ScrollTrigger } from './gsap';
 
 let instance: Lenis | null = null;
 
-/** easeOutExpo-like curve shared by anchor and back-to-top scrolls. */
-const easeOut = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+/** sine.inOut, shared by anchor and back-to-top scrolls. */
+const sineInOut = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 let locks = 0;
 
-export function createSmoothScroll(reducedMotion: boolean) {
-  if (reducedMotion) return () => undefined;
+export function createSmoothScroll(enabled: boolean) {
+  if (!enabled) return () => undefined;
 
-  // Lenis scrolls anchors itself, so repeat the CSS scroll-margin as an offset.
-  const anchors = {
-    duration: 1.2,
-    easing: easeOut,
-    get offset() {
-      const section = document.querySelector('.section');
-      return section
-        ? -parseFloat(getComputedStyle(section).scrollMarginTop) || 0
-        : 0;
-    },
-  };
+  // Anchor clicks take 1s and stop 120px short, clear of the fixed header.
+  const anchors = { duration: 1, easing: sineInOut, offset: -120 };
   const lenis = new Lenis({
     autoRaf: false,
-    lerp: 0.08,
+    lerp: 0.08, // about the feel of ScrollSmoother at smooth: 1.35
     wheelMultiplier: 1,
     smoothWheel: true,
     anchors,
@@ -46,8 +37,8 @@ export function createSmoothScroll(reducedMotion: boolean) {
 }
 
 export function scrollToTop() {
-  if (instance) instance.scrollTo(0, { duration: 1.2, easing: easeOut });
-  else window.scrollTo({ top: 0, behavior: 'auto' });
+  if (instance) instance.scrollTo(0, { duration: 1.5, easing: sineInOut });
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 /** Freezes page scrolling (dialogs, preloader). Returns the undo function. */

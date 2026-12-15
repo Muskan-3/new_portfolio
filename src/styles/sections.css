@@ -194,7 +194,7 @@
 }
 .skills-orbit {
   position: sticky;
-  top: calc(var(--header-h) + 24px);
+  top: calc(var(--header-sticky-h) + 24px);
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
@@ -233,7 +233,7 @@
   width: 48px;
   height: 48px;
   border: 1px solid var(--border-strong);
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);
   font-size: 1.125rem;
@@ -392,8 +392,8 @@
   left: var(--s-4);
   padding: var(--s-1) var(--s-3);
   border-radius: 999px;
-  background: rgba(11, 11, 15, 0.82);
-  color: #f3f2ee;
+  background: var(--media-chip);
+  color: var(--on-media);
   font-family: var(--font-ui);
   font-size: var(--small);
   font-weight: 700;
@@ -488,7 +488,7 @@
   display: flex;
   overflow-y: auto;
   padding: var(--s-4);
-  background: rgba(6, 6, 9, 0.78);
+  background: var(--scrim);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -528,8 +528,8 @@
   right: var(--s-4);
   z-index: 1;
   border-color: transparent;
-  background: rgba(11, 11, 15, 0.85);
-  color: #f3f2ee;
+  background: var(--media-chip);
+  color: var(--on-media);
 }
 @media (max-width: 575.98px) {
   .modal-body {
@@ -692,7 +692,7 @@
   position: relative;
   overflow: hidden;
   background: var(--red);
-  color: #fff;
+  color: var(--on-red);
 }
 .cta-band::after {
   content: '';
@@ -701,7 +701,7 @@
   top: -160px;
   width: 420px;
   height: 420px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid color-mix(in srgb, var(--on-red) 25%, transparent);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -720,5 +720,5 @@
   font-size: var(--h2);
 }
 .cta-band :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--on-red);
 }

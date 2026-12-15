@@ -41,6 +41,13 @@
   --blue: #6c8cff;
   --amber: #f2c14e;
   --ink: #15151a; /* text on amber and off-white */
+  --yellow: #f3d000; /* settings tab and back-to-top */
+  --lime: rgb(201, 243, 29); /* cursor */
+
+  /* over images and overlays: the same in both themes */
+  --on-media: #f3f2ee;
+  --media-chip: rgba(11, 11, 15, 0.82);
+  --scrim: rgba(6, 6, 9, 0.78);
 
   --glow-teal: rgba(61, 219, 176, 0.1);
   --glow-red: rgba(232, 72, 78, 0.08);
@@ -82,8 +89,9 @@
   --container: 1200px;
   --gutter: 24px;
   --section-y: 112px;
-  --header-h: 84px;
-  --ticker-h: 76px;
+  --header-h: 100px;
+  --header-sticky-h: 136px; /* 40px padding above and below the 56px pill */
+  --ticker-h: 130px;
   --radius: 20px;
   --radius-sm: 12px;
 }
@@ -115,11 +123,6 @@
   --shadow-hover: 0 26px 60px -22px rgba(21, 21, 26, 0.26);
 }
 
-@media (min-width: 1601px) {
-  :root {
-    --container: 1320px;
-  }
-}
 @media (max-width: 991.98px) {
   :root {
     --section-y: 72px;
@@ -128,7 +131,7 @@
 @media (max-width: 767.98px) {
   :root {
     --section-y: 56px;
-    --ticker-h: 60px;
+    --ticker-h: 90px;
   }
 }
 @media (max-width: 575.98px) {
@@ -224,7 +227,7 @@ img {
 }
 ::selection {
   background: var(--red-strong);
-  color: #fff;
+  color: var(--on-red);
 }
 .muted {
   color: var(--muted);
@@ -274,7 +277,7 @@ img {
   padding-block: var(--section-y);
   background: linear-gradient(var(--from), var(--tone) var(--blend));
   /* keep the eyebrow clear of the header when padding is shorter */
-  scroll-margin-top: max(0px, calc(var(--header-h) + 16px - var(--section-y)));
+  scroll-margin-top: 120px; /* the same offset Lenis uses for anchor clicks */
 }
 .section-alt {
   --tone: var(--bg-2);
@@ -318,21 +321,21 @@ img {
   --glow: var(--glow-blue);
 }
 
-/* Page progress: a hairline from teal to red. */
+/* Page progress, red to teal. */
 .scroll-progress {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 120;
-  height: 2px;
+  height: 3px;
   pointer-events: none;
-  background: linear-gradient(90deg, var(--teal), var(--red));
+  background: linear-gradient(90deg, var(--red), var(--teal));
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
 #skills-grid {
-  scroll-margin-top: calc(var(--header-h) + 16px);
+  scroll-margin-top: 120px;
 }
 
 /* ---------- Section header ---------- */
@@ -370,10 +373,7 @@ img {
 .section-header h2 {
   font-size: var(--h2);
 }
-.section-header em,
-.sub-header em,
-.cta-band em {
-  font-style: normal;
+.accent {
   color: var(--red);
 }
 .section-intro {
@@ -392,8 +392,7 @@ img {
 }
 
 /* Masked line wrappers created by SplitText */
-[data-split] > div,
-[data-intro='title'] > div {
+[data-split] > div {
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
 }
@@ -433,7 +432,7 @@ img {
   opacity: 0;
   background: radial-gradient(
     420px circle at var(--gx, 50%) var(--gy, 50%),
-    rgba(255, 255, 255, 0.07),
+    color-mix(in srgb, var(--on-red) 7%, transparent),
     transparent 60%
   );
   transition: opacity var(--dur) var(--ease);
@@ -448,7 +447,7 @@ img {
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 16px;
+  border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--red) 12%, transparent);
   color: var(--red);
   font-size: 1.5rem;
@@ -460,7 +459,7 @@ img {
 .icon-badge-sm {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   font-size: 1.125rem;
 }
 
@@ -552,6 +551,54 @@ img {
   transform: none;
 }
 
+/* Letter by letter: the copies stay put and each letter moves in turn */
+/* Hover: odd letters drop in from above, even letters rise from below */
+.chars {
+  display: inline-flex;
+  padding-block: 3px;
+  margin-block: -3px;
+  overflow: hidden;
+}
+.char {
+  display: inline-block;
+  white-space: pre;
+}
+:is(.btn, .btn-pair):hover .char-odd {
+  animation: charDown 0.5s var(--ease) both;
+}
+:is(.btn, .btn-pair):hover .char-even {
+  animation: charUp 0.5s var(--ease) both;
+}
+@keyframes charDown {
+  from {
+    transform: translateY(-50px);
+  }
+}
+@keyframes charUp {
+  from {
+    transform: translateY(50px);
+  }
+}
+
+.roll-letters > .roll-a,
+.roll-letters > .roll-b {
+  display: flex;
+  transform: none !important;
+}
+.roll-letters > [aria-hidden] > span {
+  white-space: pre; /* keeps the space between words */
+  transition: transform 0.45s var(--ease) calc(var(--i) * 22ms);
+}
+.roll-letters > .roll-b > span {
+  transform: translateY(110%);
+}
+:is(.btn, .btn-pair, .desktop-nav a):hover .roll-letters > .roll-a > span {
+  transform: translateY(-110%);
+}
+:is(.btn, .btn-pair, .desktop-nav a):hover .roll-letters > .roll-b > span {
+  transform: none;
+}
+
 /* One pill with the round arrow inset at its right end */
 .btn-pair {
   --pair-bg: var(--red-strong);
@@ -619,7 +666,7 @@ img {
 }
 .btn-pair-invert {
   --pair-bg: var(--ink);
-  --pair-fg: #f3f2ee;
+  --pair-fg: var(--on-media);
 }
 
 .btn-circle {
@@ -720,6 +767,7 @@ img {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

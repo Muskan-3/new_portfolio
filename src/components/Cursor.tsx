@@ -3,7 +3,11 @@ import { gsap } from '../lib/gsap';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
-/** Dot that follows the pointer exactly and a ring that lags behind it. */
+/**
+ * Lime ring that trails the pointer (0.43s) and a smaller dot that is nearly
+ * instant (0.26s). Over links and buttons the ring shrinks to a dot; over
+ * headings it grows into a large white disc (difference blend, see chrome.css).
+ */
 export default function Cursor() {
   const fine = useMediaQuery('(hover: hover) and (pointer: fine)');
   const reducedMotion = useReducedMotion();
@@ -19,25 +23,31 @@ export default function Cursor() {
     root.classList.add('has-cursor');
 
     gsap.set([dot, ring], { xPercent: -50, yPercent: -50 });
-    const dotX = gsap.quickTo(dot, 'x', { duration: 0.08, ease: 'none' });
-    const dotY = gsap.quickTo(dot, 'y', { duration: 0.08, ease: 'none' });
-    const ringX = gsap.quickTo(ring, 'x', { duration: 0.35 });
-    const ringY = gsap.quickTo(ring, 'y', { duration: 0.35 });
+    const to = { duration: 0.26, ease: 'power2.out' };
+    const dotX = gsap.quickTo(dot, 'x', to);
+    const dotY = gsap.quickTo(dot, 'y', to);
+    const trail = { duration: 0.43, ease: 'power2.out' };
+    const ringX = gsap.quickTo(ring, 'x', trail);
+    const ringY = gsap.quickTo(ring, 'y', trail);
 
     let state = '';
     const move = (event: PointerEvent) => {
+      if (!root.classList.contains('cursor-visible')) {
+        // Appear at the pointer rather than gliding in from the corner.
+        gsap.set([dot, ring], { x: event.clientX, y: event.clientY });
+      }
       root.classList.add('cursor-visible');
       dotX(event.clientX);
       dotY(event.clientY);
       ringX(event.clientX);
       ringY(event.clientY);
       const target = event.target instanceof Element ? event.target : null;
-      const next = target?.closest('[data-cursor="view"]')
-        ? 'view'
-        : target?.closest('input, textarea, select')
-          ? 'text'
-          : target?.closest('a, button, label, [role="button"]')
-            ? 'link'
+      const next = target?.closest('input, textarea, select')
+        ? 'text'
+        : target?.closest('a, button, label, [role="button"]')
+          ? 'link'
+          : target?.closest('h1, h2, h3, h4, h5, h6')
+            ? 'heading'
             : '';
       if (next !== state) {
         ring.dataset.state = next;
@@ -58,9 +68,7 @@ export default function Cursor() {
   if (!enabled) return null;
   return (
     <>
-      <div className="cursor-ring" ref={ringRef} aria-hidden="true">
-        <span>View</span>
-      </div>
+      <div className="cursor-ring" ref={ringRef} aria-hidden="true" />
       <div className="cursor-dot" ref={dotRef} aria-hidden="true" />
     </>
   );

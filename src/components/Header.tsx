@@ -16,59 +16,50 @@ import Container from './Container';
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
-  const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  // off: absolute over the hero. on: fixed and solid. leaving: sliding out.
+  const [bar, setBar] = useState<'off' | 'on' | 'leaving'>('off');
   const navRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Scroll state: blurred bar, hide on the way down, active section.
-  // Section offsets are measured on refresh/resize only, so scrolling never
-  // reads layout.
   useEffect(() => {
-    let lastY = window.scrollY;
-    let tops: [string, number][] = [];
-    let maxScroll = 0;
-    const measure = () => {
-      tops = navItems.flatMap(([, href]) => {
-        const section = document.querySelector(href);
-        return section
-          ? [
-              [
-                href.slice(1),
-                section.getBoundingClientRect().top + window.scrollY,
-              ],
-            ]
-          : [];
-      }) as [string, number][];
-      maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    };
     const update = () => {
-      const y = window.scrollY;
-      setScrolled(y > 24);
-      const delta = y - lastY;
-      if (Math.abs(delta) > 4) {
-        setHidden(delta > 0 && y > 240);
-        lastY = y;
-      }
-      const marker = y + window.innerHeight * 0.4;
-      let current = 'home';
-      for (const [id, top] of tops) if (top <= marker) current = id;
-      setActiveSection(y >= maxScroll - 4 ? 'contact' : current);
+      const past = window.scrollY > 150;
+      setBar((now) => (past ? 'on' : now === 'on' ? 'leaving' : now));
     };
-    const refresh = () => {
-      measure();
-      update();
-    };
-    refresh();
-    ScrollTrigger.addEventListener('refresh', refresh);
+    update();
     window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', refresh);
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
+  // Active section: the last one whose top has passed 40% of the viewport.
+  useEffect(() => {
+    const triggers: [string, ScrollTrigger][] = [];
+    const sync = () => {
+      let current = 'home';
+      for (const [id, trigger] of triggers)
+        if (window.scrollY >= trigger.start - 1) current = id;
+      setActiveSection(current);
+    };
+    for (const [, href] of navItems) {
+      const section = document.querySelector(href);
+      if (!section) continue;
+      triggers.push([
+        href.slice(1),
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top 40%',
+          onEnter: sync,
+          onLeaveBack: sync,
+        }),
+      ]);
+    }
+    ScrollTrigger.addEventListener('refresh', sync);
+    sync();
     return () => {
-      ScrollTrigger.removeEventListener('refresh', refresh);
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', refresh);
+      ScrollTrigger.removeEventListener('refresh', sync);
+      triggers.forEach(([, trigger]) => trigger.kill());
     };
   }, []);
 
@@ -99,7 +90,7 @@ export default function Header() {
       gsap.from(links, {
         yPercent: 60,
         opacity: 0,
-        stagger: 0.05,
+        stagger: 0.25,
         duration: 0.7,
       });
 
@@ -139,23 +130,19 @@ export default function Header() {
   const current = (href: string) =>
     activeSection === href.slice(1) ? ('location' as const) : undefined;
 
-  const classes = [
-    'site-header',
-    scrolled && 'is-scrolled',
-    hidden && !menuOpen && 'is-hidden',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
   return (
     <>
-      <header className={classes} onFocus={() => setHidden(false)}>
+      <header
+        className={`site-header${bar === 'on' ? ' is-sticky' : bar === 'leaving' ? ' is-leaving' : ''}`}
+        onAnimationEnd={(event) => {
+          if (event.animationName === 'stickyOut') setBar('off');
+        }}
+      >
         <Container className="header-inner">
           <a
             className="wordmark"
             href="#home"
             aria-label={`${portfolio.name}, home`}
-            data-intro="nav"
           >
             MS<span>.</span>
           </a>
@@ -165,13 +152,8 @@ export default function Header() {
             ref={navRef}
           >
             {navItems.map(([label, href]) => (
-              <a
-                href={href}
-                key={href}
-                aria-current={current(href)}
-                data-intro="nav"
-              >
-                <RollText>{label}</RollText>
+              <a href={href} key={href} aria-current={current(href)}>
+                <RollText letters>{label}</RollText>
               </a>
             ))}
             <span
@@ -180,7 +162,7 @@ export default function Header() {
               aria-hidden="true"
             />
           </nav>
-          <div className="header-actions" data-intro="nav">
+          <div className="header-actions">
             <a className="btn-pair" href="#contact" data-magnetic="0.15">
               <span className="btn btn-primary">
                 <RollText>CONTACT ME</RollText>

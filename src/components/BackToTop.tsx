@@ -5,7 +5,7 @@ import { scrollToTop } from '../lib/lenis';
 const R = 22;
 const C = 2 * Math.PI * R;
 
-/** Amber button with a scroll-progress ring; appears after scrolling. */
+/** Yellow button with a scroll-progress ring; appears after 200px. */
 export default function BackToTop() {
   const [shown, setShown] = useState(false);
   const ringRef = useRef<SVGCircleElement>(null);
@@ -13,8 +13,8 @@ export default function BackToTop() {
   useEffect(() => {
     const update = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = max > 0 ? window.scrollY / max : 0;
-      setShown(window.scrollY > 600);
+      const progress = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+      setShown(window.scrollY > 200);
       ringRef.current?.setAttribute(
         'stroke-dashoffset',
         String(C * (1 - progress)),
@@ -22,7 +22,11 @@ export default function BackToTop() {
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
   }, []);
 
   return (
@@ -34,8 +38,10 @@ export default function BackToTop() {
       tabIndex={shown ? 0 : -1}
       aria-hidden={!shown}
     >
-      <svg viewBox="0 0 48 48" aria-hidden="true">
+      <svg className="btt-ring" viewBox="0 0 48 48" aria-hidden="true">
+        <circle className="btt-track" cx="24" cy="24" r={R} />
         <circle
+          className="btt-progress"
           ref={ringRef}
           cx="24"
           cy="24"
@@ -44,7 +50,11 @@ export default function BackToTop() {
           strokeDashoffset={C}
         />
       </svg>
-      <FiArrowUp aria-hidden="true" />
+      {/* Two arrows: the first slides out the top, the second in from below. */}
+      <span className="btt-arrows" aria-hidden="true">
+        <FiArrowUp />
+        <FiArrowUp />
+      </span>
     </button>
   );
 }

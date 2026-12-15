@@ -23,7 +23,7 @@ test('portfolio content includes all requested work and skill groups', () => {
   assert.equal(portfolio.education.includes('Alliance University'), true);
   assert.deepEqual(
     portfolio.stats.map(({ value }) => value),
-    [1, 8, 3],
+    [2, 20, 3],
   );
 });
 
@@ -58,4 +58,19 @@ test('contact details, social links, and local resume are configured', () => {
   assert.equal(existsSync(resumePath), true);
   assert.match(readFileSync(resumePath, 'utf8'), /^%PDF-/);
   assert.equal(existsSync(portraitPath), true);
+});
+
+test('hero cutouts ship as webp and png, within their size budgets', () => {
+  const budgets = { portrait: 250, torus: 80, blob: 80 }; // KB, webp
+  for (const [name, kb] of Object.entries(budgets)) {
+    const file = (ext) =>
+      fileURLToPath(
+        new URL(`../public/images/${name}-cutout.${ext}`, import.meta.url),
+      );
+    assert.equal(existsSync(file('png')), true, `${name} png exists`);
+    const webp = readFileSync(file('webp'));
+    assert.equal(webp.subarray(0, 4).toString(), 'RIFF');
+    assert.equal(webp.subarray(8, 12).toString(), 'WEBP');
+    assert.ok(webp.length <= kb * 1024, `${name} webp is under ${kb}KB`);
+  }
 });

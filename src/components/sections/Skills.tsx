@@ -15,6 +15,7 @@ import { portfolio } from '../../data/portfolio';
 import { useCan3D } from '../../hooks/useCan3D';
 import { useInView } from '../../hooks/useInView';
 import { usePageVisible } from '../../hooks/usePageVisible';
+import Accent from '../Accent';
 import { ArrowCircle } from '../Button';
 import Container from '../Container';
 import SectionHeader from '../SectionHeader';
@@ -141,7 +142,7 @@ export default function Skills() {
         <div className="skills-content" id="skills-grid">
           <div className="sub-header">
             <h3 data-split>
-              Skills <em>&amp;</em> Technology
+              Skills <Accent>&amp;</Accent> Technology
             </h3>
           </div>
           <div className={`skills-layout${can3D ? ' with-orbit' : ''}`}>

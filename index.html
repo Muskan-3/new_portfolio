@@ -6,7 +6,7 @@
     <title>Muskan Shrivastava — Full Stack Developer</title>
     <meta
       name="description"
-      content="Portfolio of Muskan Shrivastava, a Full Stack Developer with 1+ year of freelancing. Fast, user-friendly websites and cloud-ready backends. Open for internships."
+      content="Portfolio of Muskan Shrivastava, a Full Stack Developer with 2+ years of freelancing. Fast, user-friendly websites and cloud-ready backends. Open for internships."
     />
     <meta name="author" content="Muskan Shrivastava" />
     <meta name="theme-color" content="#0b0b0f" />
@@ -67,7 +67,7 @@
     <link
       rel="preload"
       as="image"
-      href="/profile.webp"
+      href="/images/portrait-cutout.webp"
       type="image/webp"
       fetchpriority="high"
     />
@@ -92,7 +92,7 @@
         "url": "https://muskan-3d-portfolio.vercel.app/",
         "image": "https://muskan-3d-portfolio.vercel.app/profile.webp",
         "jobTitle": "Full Stack Developer",
-        "description": "Full Stack Developer with 1+ year of freelancing experience, open for internships.",
+        "description": "Full Stack Developer with 2+ years of freelancing experience, open for internships.",
         "alumniOf": {
           "@type": "CollegeOrUniversity",
           "name": "Alliance University"
@@ -132,24 +132,8 @@
       </p>
     </noscript>
     <div id="root">
-      <!-- Same markup as components/Preloader.tsx, so the loader is on screen
-           from the first paint and React takes it over without a change. -->
-      <div class="preloader" role="status" aria-label="Loading portfolio">
-        <div class="pl-top"></div>
-        <div class="pl-bottom"></div>
-        <div class="pl-band-wrap" aria-hidden="true">
-          <div class="pl-band">
-            <div class="pl-track">
-              <span class="pl-word">Loading</span
-              ><span class="pl-word">Loading</span
-              ><span class="pl-word">Loading</span
-              ><span class="pl-word">Loading</span
-              ><span class="pl-word">Loading</span>
-            </div>
-          </div>
-        </div>
-        <p class="pl-meta" aria-hidden="true"><span>0</span>%</p>
-      </div>
+      <!-- Dark stage from the first paint; components/Preloader.tsx takes over. -->
+      <div class="preloader" role="status" aria-label="Loading portfolio"></div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -3,9 +3,9 @@
 **Live:** [muskanshrivastava.me](https://muskanshrivastava.me)
 
 A responsive, single-page portfolio built with React 18, strict TypeScript,
-Vite, Tailwind CSS, GSAP/ScrollTrigger, Lenis, and React Three Fiber. The
-WebGL scene is lazy-loaded on capable devices; the site is static and can be
-deployed to Vercel, Netlify, or GitHub Pages.
+Vite, Tailwind CSS, GSAP/ScrollTrigger, Lenis, vanilla-tilt, and React Three
+Fiber (the skills orbit only; it is lazy-loaded on capable devices). The site is
+static and can be deployed to Vercel, Netlify, or GitHub Pages.
 
 ## Requirements and local development
 
@@ -21,9 +21,12 @@ npm run dev
 
 - Edit the typed portfolio content, skills, roles, project URLs, and contact
   details in [`src/data/portfolio.ts`](./src/data/portfolio.ts).
-- The hero portrait is [`public/profile.png`](./public/profile.png), sourced
-  from the live portfolio. The eight optimized project screenshots are in
-  [`public/images/`](./public/images/).
+- The hero uses three transparent cutouts in [`public/images/`](./public/images/):
+  `portrait-cutout`, `torus-cutout` and `blob-cutout` (each as `.webp` with a
+  `.png` fallback). The untouched originals sit beside them as `portrait.png`,
+  `torus.png` and `blob.png` and are not used by the page, so they can be
+  deleted to shrink the deploy. About still uses `profile.png`. The eight
+  optimized project screenshots are in the same folder.
 - Replace [`public/resume.pdf`](./public/resume.pdf) with the current resume.
   The resume URL on the source portfolio currently returns 404; the local PDF
   is only a placeholder so the download action works until the real file is
@@ -84,15 +87,17 @@ base URL. Build with `npm run build` and publish the contents of `dist/`.
 ## Notes and TODOs
 
 - Dark theme is the default; the selected theme is saved in local storage.
-- WebGL is lazy-loaded only on wide, mouse-driven devices with more than four
-  cores; others get CSS shapes. Reduced motion disables WebGL, smooth scrolling
-  and the ticker animation.
+- The hero is plain DOM and CSS (cutout images, no WebGL). Its entrance plays
+  once after the loader; one scrubbed ScrollTrigger timeline (from 768px up,
+  no pinning) moves the teal shape, portrait, torus and blob. Lenis runs only
+  from 1025px up on mouse devices. The skills orbit is the one WebGL scene,
+  lazy-loaded on wide, mouse-driven devices with more than four cores. Reduced
+  motion turns off the scrub, idle loops, marquee, cursor and smooth scrolling.
 - Replace `public/resume.pdf` with the actual resume.
 - Connect the contact form and supply its Formspree/EmailJS endpoint, service
   ID, and key as required.
 - Verify the Folklane GitHub URL if it should not reuse the Excel workshop
   repository.
-- Replace `profile.png` (and `profile.webp`) with a transparent cutout at
-  least 1200px tall, then remove the circular mask on `.portrait-photo` in
-  `src/styles/hero.css`. Regenerate `public/og-image.jpg` if the photo changes.
+- The hero portrait is cropped to head and shoulders from a 864px-wide
+  source. A larger source would look sharper on very wide screens.
 - Fonts (Sora, Urbanist) are self-hosted through Fontsource with `font-display: swap`.

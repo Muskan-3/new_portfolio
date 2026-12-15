@@ -1,3 +1,5 @@
+import Accent from './Accent';
+
 type SectionHeaderProps = {
   number: string;
   eyebrow: string;
@@ -27,7 +29,7 @@ export default function SectionHeader({
           {eyebrow}
         </p>
         <h2 id={id} data-split>
-          {title} <em>{accent}</em>
+          {title} <Accent>{accent}</Accent>
           {after}
         </h2>
       </div>
