@@ -378,10 +378,18 @@
   pointer-events: none;
   mix-blend-mode: difference;
   opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+/* GSAP moves the box; the shape inside only scales. */
+.cursor-dot i,
+.cursor-ring i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: 50%;
   transition:
-    opacity 0.3s var(--ease),
-    width 0.35s var(--ease),
-    height 0.35s var(--ease),
+    transform 0.35s var(--ease),
     background-color 0.35s var(--ease),
     border-color 0.35s var(--ease);
 }
@@ -392,23 +400,25 @@
 .cursor-dot {
   width: 10px;
   height: 10px;
+}
+.cursor-dot i {
   background: var(--lime);
 }
 .cursor-ring {
   width: 40px;
   height: 40px;
+}
+.cursor-ring i {
   border: 1px solid var(--lime);
 }
-.cursor-ring[data-state='link'] {
-  width: 10px;
-  height: 10px;
+.cursor-ring[data-state='link'] i {
   background: var(--lime);
+  transform: scale(0.25);
 }
-.cursor-ring[data-state='heading'] {
-  width: 160px;
-  height: 160px;
+.cursor-ring[data-state='heading'] i {
   border-color: var(--on-red);
   background: var(--on-red);
+  transform: scale(4);
 }
 .cursor-dot[data-state='heading'],
 .cursor-ring[data-state='text'],
@@ -578,4 +588,25 @@
   .footer-socials {
     justify-content: flex-end;
   }
+}
+
+/* ---------- Performance ---------- */
+/* Ambient loops stop while their block is off-screen. */
+[data-offscreen] .wave,
+[data-offscreen] .hero-shape img,
+[data-offscreen] .ticker-slider {
+  animation-play-state: paused;
+}
+/* Lite mode (lib/lite.ts): no blur, spotlight or pointer glare. */
+.lite * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.lite .about-badge {
+  background: var(--surface);
+}
+.lite .sk-card::before,
+.lite .sk-card::after,
+.lite .tilt-glare {
+  display: none;
 }

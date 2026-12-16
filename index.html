@@ -67,8 +67,10 @@
     <link
       rel="preload"
       as="image"
-      href="/images/portrait-cutout.webp"
-      type="image/webp"
+      href="/images/opt/portrait-cutout-720.avif"
+      imagesrcset="/images/opt/portrait-cutout-480.avif 480w, /images/opt/portrait-cutout-720.avif 720w, /images/opt/portrait-cutout-1008.avif 1008w"
+      imagesizes="(max-width: 1024px) min(80vw, 420px), min(35vw, 580px)"
+      type="image/avif"
       fetchpriority="high"
     />
     <script>
@@ -133,7 +135,16 @@
     </noscript>
     <div id="root">
       <!-- Dark stage from the first paint; components/Preloader.tsx takes over. -->
-      <div class="preloader" role="status" aria-label="Loading portfolio"></div>
+      <div class="preloader" role="status" aria-label="Loading portfolio">
+        <p class="pl-name" aria-hidden="true">MUSKAN SHRIVASTAVA</p>
+      </div>
+      <script>
+        // Repeat visits get the short loader, which has no name.
+        try {
+          if (sessionStorage.getItem('ms-preloader-seen') === '1')
+            document.querySelector('.preloader').classList.add('is-short');
+        } catch {}
+      </script>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

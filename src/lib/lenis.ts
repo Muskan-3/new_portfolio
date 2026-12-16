@@ -14,9 +14,10 @@ export function createSmoothScroll(enabled: boolean) {
   const anchors = { duration: 1, easing: sineInOut, offset: -120 };
   const lenis = new Lenis({
     autoRaf: false,
-    lerp: 0.08, // about the feel of ScrollSmoother at smooth: 1.35
+    lerp: 0.085,
     wheelMultiplier: 1,
     smoothWheel: true,
+    syncTouch: false, // touch keeps native scrolling
     anchors,
   });
   instance = lenis;

@@ -1,6 +1,6 @@
 import { FiDownload, FiGithub, FiLinkedin } from 'react-icons/fi';
 import { portfolio } from '../../data/portfolio';
-import { publicAssetPath } from '../../lib/assets';
+import { avifSrcSet, publicAssetPath } from '../../lib/assets';
 import { ButtonLink } from '../Button';
 import Container from '../Container';
 import SectionHeader from '../SectionHeader';
@@ -27,8 +27,13 @@ export default function About() {
             <div className="media-frame">
               <picture className="parallax-inner" data-parallax>
                 <source
-                  srcSet={portrait.replace(/\.png$/i, '.webp')}
-                  type="image/webp"
+                  srcSet={avifSrcSet(
+                    portfolio.portrait,
+                    [480, 800, 1200],
+                    base,
+                  )}
+                  sizes="(max-width: 575px) 110vw, 512px"
+                  type="image/avif"
                 />
                 <img
                   src={portrait}

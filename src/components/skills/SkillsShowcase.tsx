@@ -10,6 +10,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { gsap, ScrollTrigger } from '../../lib/gsap';
+import { isLite } from '../../lib/lite';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import {
   accents,
@@ -419,27 +420,62 @@ export default function SkillsShowcase() {
       setActiveIndex((index) => (index + 1) % categories.length);
   }, [autoplay]);
 
-  // Spotlight: one rAF with a stable callback, writing to one card only.
-  const spot = useRef({ raf: 0, x: 0, y: 0, el: null as HTMLElement | null });
+  // Spotlight: one rAF with a stable callback, writing to one card only. The
+  // card is measured once per hover or scroll, not on every move.
+  const spot = useRef({
+    raf: 0,
+    x: 0,
+    y: 0,
+    el: null as HTMLElement | null,
+    box: null as DOMRect | null,
+  });
   const paintSpot = useCallback(() => {
     const s = spot.current;
     s.raf = 0;
     if (!s.el) return;
-    const box = s.el.getBoundingClientRect();
-    s.el.style.setProperty('--mx', `${s.x - box.left}px`);
-    s.el.style.setProperty('--my', `${s.y - box.top}px`);
+    s.box ??= s.el.getBoundingClientRect();
+    s.el.style.setProperty('--mx', `${s.x - s.box.left}px`);
+    s.el.style.setProperty('--my', `${s.y - s.box.top}px`);
   }, []);
   const onPointerMove = useCallback(
     (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
+      if (event.pointerType !== 'mouse' || isLite()) return;
       const s = spot.current;
-      s.el = (event.target as HTMLElement).closest<HTMLElement>('.sk-card');
+      const el = (event.target as HTMLElement).closest<HTMLElement>('.sk-card');
+      if (el !== s.el) s.box = null;
+      s.el = el;
       s.x = event.clientX;
       s.y = event.clientY;
       if (s.el && !s.raf) s.raf = requestAnimationFrame(paintSpot);
     },
     [paintSpot],
   );
+  useEffect(() => {
+    const s = spot.current;
+    const layout = layoutRef.current;
+    if (!layout) return;
+    let timer = 0;
+    let scrolling = false;
+    const onScroll = () => {
+      s.box = null;
+      // The scenes and orbit hold still mid-scroll, which frees the main
+      // thread for the scroll itself (40 to 58fps on a slow laptop).
+      if (!scrolling) {
+        scrolling = true;
+        layout.toggleAttribute('data-scrolling', true);
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        scrolling = false;
+        layout.toggleAttribute('data-scrolling', false);
+      }, 120);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
   useEffect(() => () => cancelAnimationFrame(spot.current.raf), []);
 
   // Pause scenes of cards that are off-screen.

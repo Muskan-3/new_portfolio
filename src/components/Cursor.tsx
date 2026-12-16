@@ -31,12 +31,14 @@ export default function Cursor() {
     const ringY = gsap.quickTo(ring, 'y', trail);
 
     let state = '';
+    let shown = false;
     const move = (event: PointerEvent) => {
-      if (!root.classList.contains('cursor-visible')) {
+      if (!shown) {
         // Appear at the pointer rather than gliding in from the corner.
+        shown = true;
         gsap.set([dot, ring], { x: event.clientX, y: event.clientY });
+        root.classList.add('cursor-visible');
       }
-      root.classList.add('cursor-visible');
       dotX(event.clientX);
       dotY(event.clientY);
       ringX(event.clientX);
@@ -55,7 +57,10 @@ export default function Cursor() {
         state = next;
       }
     };
-    const hide = () => root.classList.remove('cursor-visible');
+    const hide = () => {
+      shown = false;
+      root.classList.remove('cursor-visible');
+    };
     window.addEventListener('pointermove', move, { passive: true });
     root.addEventListener('pointerleave', hide);
     return () => {
@@ -68,8 +73,12 @@ export default function Cursor() {
   if (!enabled) return null;
   return (
     <>
-      <div className="cursor-ring" ref={ringRef} aria-hidden="true" />
-      <div className="cursor-dot" ref={dotRef} aria-hidden="true" />
+      <div className="cursor-ring" ref={ringRef} aria-hidden="true">
+        <i />
+      </div>
+      <div className="cursor-dot" ref={dotRef} aria-hidden="true">
+        <i />
+      </div>
     </>
   );
 }

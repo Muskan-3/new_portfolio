@@ -1,4 +1,5 @@
 import { gsap, ScrollTrigger, SplitText } from './gsap';
+import { isLite, onLite } from './lite';
 
 /** Clamped so triggers near the end of the page still fire. */
 const START = 'clamp(top 85%)';
@@ -16,6 +17,7 @@ const offsets = {
  * the markup; it is only hidden here, by JS, just before it animates in.
  */
 export function initScrollMotion(root: HTMLElement) {
+  let stopLite = () => {};
   const ctx = gsap.context(() => {
     // Titles: masked line-by-line word rise.
     gsap.utils.toArray<HTMLElement>('[data-split]', root).forEach((title) => {
@@ -58,42 +60,30 @@ export function initScrollMotion(root: HTMLElement) {
     });
 
     // Images move slower than the page inside their overflow-hidden frame.
-    gsap.utils.toArray<HTMLElement>('[data-parallax]', root).forEach((el) => {
-      gsap.fromTo(
-        el,
-        { yPercent: -6 },
-        {
-          yPercent: 6,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: el.parentElement,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 1,
-          },
-        },
-      );
-    });
-
-    // Section glows drift a little slower than the page (they stay inside
-    // their section, so the drift never pushes them past a seam).
-    gsap.utils.toArray<HTMLElement>('[data-glow]', root).forEach((glow) => {
-      const down = glow.dataset.glow?.startsWith('top');
-      gsap.fromTo(
-        glow,
-        { y: down ? 0 : -72 },
-        {
-          y: down ? 72 : 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: glow.parentElement,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 1.2,
-          },
-        },
-      );
-    });
+    const parallax = isLite()
+      ? []
+      : gsap.utils.toArray<HTMLElement>('[data-parallax]', root).map((el) =>
+          gsap.fromTo(
+            el,
+            { yPercent: -6 },
+            {
+              yPercent: 6,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: el.parentElement,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 1,
+              },
+            },
+          ),
+        );
+    stopLite = onLite(() =>
+      parallax.forEach((tween) => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+      }),
+    );
   }, root);
 
   // One refresh, once fonts and images have settled the layout.
@@ -110,7 +100,38 @@ export function initScrollMotion(root: HTMLElement) {
   });
   return () => {
     alive = false;
+    stopLite();
     ctx.revert();
+  };
+}
+
+/**
+ * Lets the browser skip rendering sections that are off-screen. Each section's
+ * real height is measured on every ScrollTrigger refresh and used as its
+ * placeholder size, so triggers, anchors and the scrollbar stay exact.
+ */
+export function skipOffscreenSections(root: HTMLElement) {
+  const sections = Array.from(root.querySelectorAll<HTMLElement>('.section'));
+  const show = () =>
+    sections.forEach((el) => (el.style.contentVisibility = 'visible'));
+  const skip = () => {
+    // The placeholder size is for the content box, so leave the padding out.
+    const heights = sections.map((el) => {
+      const { paddingTop, paddingBottom } = getComputedStyle(el);
+      const padding = parseFloat(paddingTop) + parseFloat(paddingBottom);
+      return el.getBoundingClientRect().height - padding;
+    });
+    sections.forEach((el, i) => {
+      el.style.containIntrinsicSize = `auto ${heights[i]}px`;
+      el.style.contentVisibility = 'auto';
+    });
+  };
+  ScrollTrigger.addEventListener('refreshInit', show);
+  ScrollTrigger.addEventListener('refresh', skip);
+  return () => {
+    ScrollTrigger.removeEventListener('refreshInit', show);
+    ScrollTrigger.removeEventListener('refresh', skip);
+    show();
   };
 }
 
@@ -121,15 +142,35 @@ export function initPointerEffects() {
 
   const bind = (
     el: HTMLElement,
-    move: (event: PointerEvent) => void,
+    move: (event: PointerEvent, box: DOMRect) => void,
     leave: () => void,
   ) => {
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerleave', leave);
-    cleanups.push(() => {
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerleave', leave);
+    // Measured once per hover (again after a scroll), not on every move.
+    let box: DOMRect | null = null;
+    const forget = () => {
+      box = null;
+    };
+    const onMove = (event: PointerEvent) => {
+      if (isLite()) return;
+      box ??= el.getBoundingClientRect();
+      move(event, box);
+    };
+    const onEnter = () => {
+      forget();
+      window.addEventListener('scroll', forget, { passive: true });
+    };
+    const onLeave = () => {
+      window.removeEventListener('scroll', forget);
       leave();
+    };
+    el.addEventListener('pointerenter', onEnter);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerleave', onLeave);
+    cleanups.push(() => {
+      el.removeEventListener('pointerenter', onEnter);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+      onLeave();
     });
   };
 
@@ -139,8 +180,7 @@ export function initPointerEffects() {
     const y = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' });
     bind(
       el,
-      (event) => {
-        const box = el.getBoundingClientRect();
+      (event, box) => {
         x((event.clientX - box.left - box.width / 2) * strength);
         y((event.clientY - box.top - box.height / 2) * strength);
       },
@@ -158,8 +198,7 @@ export function initPointerEffects() {
     const ry = gsap.quickTo(el, 'rotationY', { duration: 0.45 });
     bind(
       el,
-      (event) => {
-        const box = el.getBoundingClientRect();
+      (event, box) => {
         const px = (event.clientX - box.left) / box.width;
         const py = (event.clientY - box.top) / box.height;
         rx((0.5 - py) * max * 2);

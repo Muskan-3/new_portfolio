@@ -705,9 +705,6 @@ svg.sc polyline {
   height: calc(var(--orbit-size) * 0.3);
   margin: calc(var(--orbit-size) * -0.15) 0 0 calc(var(--orbit-size) * -0.15);
   color: var(--accent);
-  filter: drop-shadow(
-    0 0 10px color-mix(in srgb, var(--accent) 60%, transparent)
-  );
   animation: orbit-pulse 4s ease-in-out infinite;
 }
 .orbit-core > svg {
@@ -720,6 +717,10 @@ svg.sc polyline {
   stroke-width: 1.2;
   stroke-linejoin: round;
   opacity: 0.85;
+  /* on the still child, so it is drawn once, not on every pulse frame */
+  filter: drop-shadow(
+    0 0 10px color-mix(in srgb, var(--accent) 60%, transparent)
+  );
 }
 .orbit-core-icon {
   position: relative;
@@ -788,9 +789,7 @@ svg.sc polyline {
   height: 34px;
   border: 1px solid var(--border-strong);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--surface) 55%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   font-size: 1rem;
   pointer-events: auto;
 }
@@ -819,7 +818,12 @@ svg.sc polyline {
   transform: none;
 }
 .orbit-stage:has(.obadge:hover) .orbit-spin,
-/* off-screen: everything in the panel stops */
+/* off-screen or mid-scroll: the decorative loops hold still */
+.sk-layout[data-scrolling] .sc *,
+.sk-layout[data-scrolling] .orbit-spin,
+.sk-layout[data-scrolling] .orbit-pivot,
+.sk-layout[data-scrolling] .orbit-core,
+.sk-layout[data-scrolling] .orbit-dots i,
 .sk-orbit[data-offscreen] .orbit-spin,
 .sk-orbit[data-offscreen] .orbit-pivot,
 .sk-orbit[data-offscreen] .orbit-core,

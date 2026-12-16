@@ -7,9 +7,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { palette } from '../three/palette';
 
 export type Theme = 'light' | 'dark';
+
+/** Matches --bg in styles/base.css. */
+const pageColor = { dark: '#0b0b0f', light: '#f6f5f1' } as const;
 
 const STORAGE_KEY = 'muskan-portfolio-theme';
 const ThemeContext = createContext<{
@@ -32,7 +34,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const themeColor = document.querySelector<HTMLMetaElement>(
       'meta[name="theme-color"]',
     );
-    if (themeColor) themeColor.content = palette[theme].bg;
+    if (themeColor) themeColor.content = pageColor[theme];
   }, [theme]);
 
   const toggleTheme = useCallback(() => {

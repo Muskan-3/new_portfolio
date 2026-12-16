@@ -21,11 +21,12 @@ npm run dev
 
 - Edit the typed portfolio content, skills, roles, project URLs, and contact
   details in [`src/data/portfolio.ts`](./src/data/portfolio.ts).
-- The hero uses three transparent cutouts in [`public/images/`](./public/images/):
-  `portrait-cutout`, `torus-cutout` and `blob-cutout` (each as `.webp` with a
-  `.png` fallback). The untouched originals sit beside them as `portrait.png`,
-  `torus.png` and `blob.png` and are not used by the page, so they can be
-  deleted to shrink the deploy. About still uses `profile.png`. The eight
+- The hero uses three transparent cutouts in
+  [`public/images/`](./public/images/) (`portrait-cutout`, `torus-cutout`,
+  `blob-cutout`; `.png` source and `.webp` fallback). Browsers load the
+  responsive AVIF copies in `public/images/opt/`. After replacing an image,
+  rebuild them: `npm i --no-save sharp && node scripts/images.mjs`.
+  The eight
   optimized project screenshots are in the same folder.
 - Replace [`public/resume.pdf`](./public/resume.pdf) with the current resume.
   The resume URL on the source portfolio currently returns 404; the local PDF
@@ -52,11 +53,21 @@ npm run shots   # needs `npm run dev` running on port 5173
 themes and reports overflow, overlap, clipped text, small touch targets and
 console messages. Run `npx playwright install chromium` once beforehand.
 
+## Performance
+
+- `node scripts/perf-measure.mjs --url=http://localhost:4173` measures a
+  `npm run preview` build: vitals, bytes, long tasks, dropped frames. Keep the
+  laptop plugged in; battery saver caps Chromium at 30fps.
+- The sections below the hero are one lazy chunk (`BelowFold.tsx`), and
+  off-screen sections skip rendering (`content-visibility`, sized exactly in
+  `lib/motion.ts`).
+- Lite mode (`lib/lite.ts`) drops parallax, spotlight and blur on Save-Data or
+  when the first 60 frames after the loader average under 40fps.
+
 ## Design system and motion
 
 - Colour, spacing, type and motion tokens for both themes live in
   [`src/styles/base.css`](./src/styles/base.css); the 3D scene uses the same
-  palette from [`src/three/palette.ts`](./src/three/palette.ts).
 - Shared building blocks: `Container`, `SectionHeader` (numbered eyebrow),
   `Button`/`ButtonLink` (rolling label), `ArrowCircle`, one `.card` style.
 - All scroll motion is in [`src/lib/motion.ts`](./src/lib/motion.ts): add
@@ -113,8 +124,7 @@ Also add any new production domain to `ALLOWED_ORIGINS` in `api/contact.ts`.
 - The hero is plain DOM and CSS (cutout images, no WebGL). Its entrance plays
   once after the loader; one scrubbed ScrollTrigger timeline (from 768px up,
   no pinning) moves the teal shape, portrait, torus and blob. Lenis runs only
-  from 1025px up on mouse devices. The skills orbit is the one WebGL scene,
-  lazy-loaded on wide, mouse-driven devices with more than four cores. Reduced
+  from 1025px up on mouse devices. There is no WebGL. Reduced
   motion turns off the scrub, idle loops, marquee, cursor and smooth scrolling.
 - Replace `public/resume.pdf` with the actual resume.
 - Connect the contact form and supply its Formspree/EmailJS endpoint, service

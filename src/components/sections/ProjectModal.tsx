@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { FiArrowUpRight, FiGithub, FiX } from 'react-icons/fi';
 import type { Project } from '../../data/portfolio';
-import { publicAssetPath } from '../../lib/assets';
+import { avifSrcSet, publicAssetPath } from '../../lib/assets';
 import { gsap } from '../../lib/gsap';
 import { lockScroll } from '../../lib/lenis';
 import { ButtonLink } from '../Button';
@@ -94,12 +94,23 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
           <FiX aria-hidden="true" />
         </button>
         <div className="modal-media">
-          <img
-            src={publicAssetPath(project.image, import.meta.env.BASE_URL)}
-            alt={`${project.title} website preview`}
-            width="1200"
-            height="675"
-          />
+          <picture>
+            <source
+              srcSet={avifSrcSet(
+                project.image,
+                [640, 1200],
+                import.meta.env.BASE_URL,
+              )}
+              sizes="(max-width: 792px) 100vw, 760px"
+              type="image/avif"
+            />
+            <img
+              src={publicAssetPath(project.image, import.meta.env.BASE_URL)}
+              alt={`${project.title} website preview`}
+              width="1200"
+              height="675"
+            />
+          </picture>
         </div>
         <div className="modal-body">
           <p className="eyebrow">Project details</p>

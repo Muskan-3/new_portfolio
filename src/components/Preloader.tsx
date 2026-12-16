@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from '../lib/gsap';
-import { publicAssetPath } from '../lib/assets';
+import { saveData } from '../lib/lite';
 import { lockScroll } from '../lib/lenis';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
@@ -32,11 +32,6 @@ const markSeen = () => {
     /* private mode: the full loader simply shows again */
   }
 };
-
-const base = import.meta.env.BASE_URL;
-const HERO_IMAGES = ['portrait-cutout', 'torus-cutout', 'blob-cutout'].map(
-  (name) => publicAssetPath(`images/${name}.webp`, base),
-);
 
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 const smooth = (n: number) => {
@@ -86,7 +81,11 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
   const skipRef = useRef<() => void>(() => undefined);
   const revealRef = useRef(onReveal);
   revealRef.current = onReveal;
-  const mode: Mode = reducedMotion ? 'reduced' : seen() ? 'short' : 'full';
+  const mode: Mode = reducedMotion
+    ? 'reduced'
+    : seen() || saveData
+      ? 'short'
+      : 'full';
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -139,11 +138,27 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
       // ---- particle state: typed arrays, allocated once per sampling --------
       const F = () => new Float32Array(0);
       let P = 0;
-      let X = F(), Y = F(), TX = F(), TY = F(), SX = F(), SY = F();
-      let CX = F(), CY = F(), DL = F(), DU = F(), PH = F(), SZ = F();
-      let OX = F(), OY = F(), RK = F(), RDX = F(), RDY = F(), RDL = F();
+      let X = F(),
+        Y = F(),
+        TX = F(),
+        TY = F(),
+        SX = F(),
+        SY = F();
+      let CX = F(),
+        CY = F(),
+        DL = F(),
+        DU = F(),
+        PH = F(),
+        SZ = F();
+      let OX = F(),
+        OY = F(),
+        RK = F(),
+        RDX = F(),
+        RDY = F(),
+        RDL = F();
       let EZ = new Uint8Array(0);
-      let DOT = EZ, AL = EZ;
+      let DOT = EZ,
+        AL = EZ;
       const G = [0, 0, 0, 0]; // group start indices: fg, teal, red
       let W = 0;
       let H = 0;
@@ -168,7 +183,20 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
         const fresh = !keep || n !== P;
         if (fresh) {
           const mk = () => new Float32Array(n);
-          [X, Y, TX, TY, SX, SY, CX, CY, DL, DU, PH, SZ] = [mk(), mk(), mk(), mk(), mk(), mk(), mk(), mk(), mk(), mk(), mk(), mk()];
+          [X, Y, TX, TY, SX, SY, CX, CY, DL, DU, PH, SZ] = [
+            mk(),
+            mk(),
+            mk(),
+            mk(),
+            mk(),
+            mk(),
+            mk(),
+            mk(),
+            mk(),
+            mk(),
+            mk(),
+            mk(),
+          ];
           [OX, OY, RK, RDX, RDY, RDL] = [mk(), mk(), mk(), mk(), mk(), mk()];
           EZ = new Uint8Array(n);
           DOT = new Uint8Array(n);
@@ -182,8 +210,18 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
           // start on a screen edge; a curved path via a perpendicular control point
           const side = (Math.random() * 4) | 0;
           const t = Math.random();
-          const sx = side < 2 ? t * W : side === 2 ? -30 * Math.random() : W + 30 * Math.random();
-          const sy = side === 0 ? -30 * Math.random() : side === 1 ? H + 30 * Math.random() : t * H;
+          const sx =
+            side < 2
+              ? t * W
+              : side === 2
+                ? -30 * Math.random()
+                : W + 30 * Math.random();
+          const sy =
+            side === 0
+              ? -30 * Math.random()
+              : side === 1
+                ? H + 30 * Math.random()
+                : t * H;
           const dx = TX[i] - sx;
           const dy = TY[i] - sy;
           const len = Math.hypot(dx, dy) || 1;
@@ -234,17 +272,20 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
           }
         });
       };
-      if (!touch && mode === 'full') window.addEventListener('pointermove', onMove);
+      if (!touch && mode === 'full')
+        window.addEventListener('pointermove', onMove);
       if (mode === 'full') window.addEventListener('keydown', onKey);
       document.addEventListener('visibilitychange', onVis);
       window.addEventListener('resize', onResize);
 
       // ---- readiness (real, not a timer) ------------------------------------
       let fontsReady = false;
-      let imagesDone = 0;
+      let imageDone = false;
       const loadFonts = () =>
         Promise.race([
-          document.fonts.load(`700 200px ${font}`).then(() => document.fonts.ready),
+          document.fonts
+            .load(`700 200px ${font}`)
+            .then(() => document.fonts.ready),
           new Promise((r) => window.setTimeout(r, 1400)),
         ]);
 
@@ -256,21 +297,33 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
           return fallback();
         }
         fontsReady = true;
-        HERO_IMAGES.forEach((src) => {
-          const img = new Image();
-          img.src = src;
-          img
-            .decode()
-            .catch(() => undefined)
-            .finally(() => {
-              imagesDone += 1;
-            });
-        });
+        // The only image worth waiting for; everything else loads behind.
+        const portrait =
+          document.querySelector<HTMLImageElement>('.hero-thumb img');
+        Promise.resolve(portrait?.decode())
+          .catch(() => undefined)
+          .finally(() => {
+            imageDone = true;
+          });
         const instant = quick || mode === 'reduced';
 
         const rel = quick
-          ? { life: 0.9, stag: 0.3, bgOff: 0.2, bgDur: 1, reveal: 0.4, hold: 0.6 }
-          : { life: 1.1, stag: 0.5, bgOff: 0.3, bgDur: 1.3, reveal: 0.6, hold: HOLD };
+          ? {
+              life: 0.9,
+              stag: 0.3,
+              bgOff: 0.2,
+              bgDur: 1,
+              reveal: 0.4,
+              hold: 0.6,
+            }
+          : {
+              life: 1.1,
+              stag: 0.5,
+              bgOff: 0.3,
+              bgDur: 1.3,
+              reveal: 0.6,
+              hold: HOLD,
+            };
         const endAfter = rel.life + rel.stag;
 
         // formed positions for the static versions
@@ -306,14 +359,25 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
           const p = { v: 0 };
           gsap
             .timeline()
-            .to(p, { v: 1, duration: 1.2, ease: 'none', onUpdate: () => setFill(p.v) })
+            .to(p, {
+              v: 1,
+              duration: 1.2,
+              ease: 'none',
+              onUpdate: () => setFill(p.v),
+            })
             .call(reveal)
-            .to(root, { opacity: 0, duration: 0.6, ease: 'none', onComplete: finish });
+            .to(root, {
+              opacity: 0,
+              duration: 0.6,
+              ease: 'none',
+              onComplete: finish,
+            });
           return;
         }
 
         gsap.fromTo(
-          [canvas, ...Array.from(ui)],
+          // the name is already showing: index.html paints it first
+          [canvas, ...root.querySelectorAll('.pl-bar, .pl-skip')],
           { opacity: 0 },
           { opacity: 1, duration: quick ? 0.4 : 0.5, ease: 'power1.out' },
         );
@@ -358,15 +422,15 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
           slow = dtRaw > 1 / 45 ? slow + 1 : 0;
           if (slow >= 20) keep = 0.7;
 
-          // readiness: fonts 30%, hero images decoded 50%, minimum time 20%
-          const ready = fontsReady && imagesDone >= HERO_IMAGES.length;
+          // readiness: fonts 30%, portrait decoded 50%, minimum time 20%
+          const ready = fontsReady && imageDone;
           const done = quick || (ready && T >= FORMED_MIN) || T >= GIVE_UP;
           const target = done
             ? 1
             : Math.min(
                 0.99,
                 0.3 * Number(fontsReady) +
-                  (0.5 * Math.min(imagesDone, HERO_IMAGES.length)) / HERO_IMAGES.length +
+                  0.5 * Number(imageDone) +
                   0.2 * clamp((T - SWARM_AT) / (FORMED_MIN - SWARM_AT)),
               );
           pd += (target - pd) * (1 - Math.exp(-5 * dt));
@@ -382,7 +446,11 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
             // swarm + hold: stateless, so it can never drift or double up
             const hold = formedAt < 0 ? 0 : clamp((T - formedAt) / rel.hold);
             const s = 1 + 0.02 * smooth(hold);
-            pulseScale = 1 + 0.7 * Math.sin(Math.PI * clamp((T - formedAt - 0.35) / 0.8)) * Number(formedAt >= 0);
+            pulseScale =
+              1 +
+              0.7 *
+                Math.sin(Math.PI * clamp((T - formedAt - 0.35) / 0.8)) *
+                Number(formedAt >= 0);
             const settle = 1 - Math.exp(-6 * dt);
             for (let i = 0; i < P; i++) {
               if (RK[i] > keep) {
@@ -390,7 +458,11 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
                 continue;
               }
               const x = instant ? 1 : clamp((T - SWARM_AT - DL[i]) / DU[i]);
-              const u = EZ[i] ? (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x)) : 1 - Math.pow(1 - x, 3);
+              const u = EZ[i]
+                ? x >= 1
+                  ? 1
+                  : 1 - Math.pow(2, -10 * x)
+                : 1 - Math.pow(1 - x, 3);
               const a = (1 - u) * (1 - u);
               const b = 2 * (1 - u) * u;
               const c = u * u;
@@ -431,7 +503,12 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
           }
           if (!bgFaded && tr >= rel.bgOff) {
             bgFaded = true;
-            if (bg) gsap.to(bg, { opacity: 0, duration: rel.bgDur, ease: 'power2.inOut' });
+            if (bg)
+              gsap.to(bg, {
+                opacity: 0,
+                duration: rel.bgDur,
+                ease: 'power2.inOut',
+              });
           }
           if (tr >= rel.reveal) reveal();
           for (let i = 0; i < P; i++) {

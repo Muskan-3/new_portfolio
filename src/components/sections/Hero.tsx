@@ -3,7 +3,8 @@ import { FiArrowUpRight, FiDownload } from 'react-icons/fi';
 import VanillaTilt from 'vanilla-tilt';
 import { portfolio } from '../../data/portfolio';
 import { gsap, SplitText } from '../../lib/gsap';
-import { publicAssetPath } from '../../lib/assets';
+import { avifSrcSet, publicAssetPath } from '../../lib/assets';
+import { onLite } from '../../lib/lite';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import Accent from '../Accent';
 import { ButtonLink } from '../Button';
@@ -118,6 +119,11 @@ export default function Hero({ ready }: { ready: boolean }) {
             scrub: true,
           },
         });
+        // Lite mode: the art stays where the entrance left it.
+        const stopLite = onLite(() => {
+          tl.scrollTrigger?.kill();
+          tl.kill();
+        });
         tl.fromTo(
           q('.hero-teal'),
           { scale: 1, rotation: -39.28 },
@@ -126,6 +132,7 @@ export default function Hero({ ready }: { ready: boolean }) {
           .to(q('.hero-thumb'), { y: 120, duration: 4 }, '<')
           .to(q('.hero-shape-one'), { y: 240, duration: 4 }, '<')
           .to(q('.hero-shape-two'), { y: 500, duration: 4 }, '<');
+        return stopLite;
       },
     );
     return () => mm.revert();
@@ -183,12 +190,14 @@ export default function Hero({ ready }: { ready: boolean }) {
           <div className="hero-teal" aria-hidden="true" />
           <div className="hero-thumb">
             <picture>
+              {/* sizes and widths mirror the preload in index.html */}
               <source
-                srcSet={image('portrait-cutout.webp')}
-                type="image/webp"
+                srcSet={avifSrcSet('portrait-cutout', [480, 720, 1008], base)}
+                sizes="(max-width: 1024px) min(80vw, 420px), min(35vw, 580px)"
+                type="image/avif"
               />
               <img
-                src={image('portrait-cutout.png')}
+                src={image('portrait-cutout.webp')}
                 alt={`Portrait of ${portfolio.name}`}
                 width="1008"
                 height="1016"
@@ -245,22 +254,36 @@ export default function Hero({ ready }: { ready: boolean }) {
       </Container>
 
       <div className="hero-shape hero-shape-one" aria-hidden="true">
-        <img
-          src={image('torus-cutout.webp')}
-          alt=""
-          width="394"
-          height="394"
-          decoding="async"
-        />
+        <picture>
+          <source
+            srcSet={avifSrcSet('torus-cutout', [130, 260], base)}
+            sizes="130px"
+            type="image/avif"
+          />
+          <img
+            src={image('torus-cutout.webp')}
+            alt=""
+            width="394"
+            height="394"
+            decoding="async"
+          />
+        </picture>
       </div>
       <div className="hero-shape hero-shape-two" aria-hidden="true">
-        <img
-          src={image('blob-cutout.webp')}
-          alt=""
-          width="382"
-          height="394"
-          decoding="async"
-        />
+        <picture>
+          <source
+            srcSet={avifSrcSet('blob-cutout', [130, 260], base)}
+            sizes="112px"
+            type="image/avif"
+          />
+          <img
+            src={image('blob-cutout.webp')}
+            alt=""
+            width="382"
+            height="394"
+            decoding="async"
+          />
+        </picture>
       </div>
     </section>
   );

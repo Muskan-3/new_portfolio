@@ -13,7 +13,12 @@ import { navItems } from '../lib/nav';
 import { ArrowCircle, RollText } from './Button';
 import Container from './Container';
 
-export default function Header() {
+export default function Header({
+  sectionsMounted,
+}: {
+  /** The sections load lazily; their triggers are made once they exist. */
+  sectionsMounted: boolean;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   // off: absolute over the hero. on: fixed and solid. leaving: sliding out.
@@ -61,7 +66,7 @@ export default function Header() {
       ScrollTrigger.removeEventListener('refresh', sync);
       triggers.forEach(([, trigger]) => trigger.kill());
     };
-  }, []);
+  }, [sectionsMounted]);
 
   // The underline slides between nav items (transform only).
   useLayoutEffect(() => {

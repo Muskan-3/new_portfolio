@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FiArrowUp } from 'react-icons/fi';
+import { ScrollTrigger } from '../lib/gsap';
 import { scrollToTop } from '../lib/lenis';
 
 const R = 22;
@@ -11,21 +12,28 @@ export default function BackToTop() {
   const ringRef = useRef<SVGCircleElement>(null);
 
   useEffect(() => {
+    // Page height is read on refresh only, never while scrolling.
+    let max = 0;
+    let drawn = -1;
+    const measure = () => {
+      max = ScrollTrigger.maxScroll(window);
+      update();
+    };
     const update = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
       const progress = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
       setShown(window.scrollY > 200);
-      ringRef.current?.setAttribute(
-        'stroke-dashoffset',
-        String(C * (1 - progress)),
-      );
+      // Whole pixels only: the ring repaints every ~60px, not every frame.
+      const offset = Math.round(C * (1 - progress));
+      if (offset === drawn) return;
+      drawn = offset;
+      ringRef.current?.setAttribute('stroke-dashoffset', String(offset));
     };
-    update();
+    measure();
     window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    ScrollTrigger.addEventListener('refresh', measure);
     return () => {
       window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      ScrollTrigger.removeEventListener('refresh', measure);
     };
   }, []);
 

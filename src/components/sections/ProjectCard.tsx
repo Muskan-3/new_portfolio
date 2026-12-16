@@ -1,6 +1,6 @@
 import { FiArrowUpRight, FiGithub, FiMaximize2 } from 'react-icons/fi';
 import type { Project } from '../../data/portfolio';
-import { publicAssetPath } from '../../lib/assets';
+import { avifSrcSet, publicAssetPath } from '../../lib/assets';
 import { ButtonLink } from '../Button';
 
 type ProjectCardProps = {
@@ -29,14 +29,25 @@ export default function ProjectCard({
           data-cursor="view"
         >
           <span className="parallax-inner" data-parallax>
-            <img
-              src={publicAssetPath(project.image, import.meta.env.BASE_URL)}
-              alt={`${project.title} website preview`}
-              width="1200"
-              height="675"
-              loading="lazy"
-              decoding="async"
-            />
+            <picture>
+              <source
+                srcSet={avifSrcSet(
+                  project.image,
+                  [640, 1200],
+                  import.meta.env.BASE_URL,
+                )}
+                sizes="(max-width: 767px) 100vw, (max-width: 1240px) 55vw, 680px"
+                type="image/avif"
+              />
+              <img
+                src={publicAssetPath(project.image, import.meta.env.BASE_URL)}
+                alt={`${project.title} website preview`}
+                width="1200"
+                height="675"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
           </span>
           <span className="project-number" aria-hidden="true">
             {String(index + 1).padStart(2, '0')}
