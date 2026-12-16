@@ -4,3 +4,9 @@ dist
 *.local
 screenshots
 .backup
+
+# secrets
+.env
+.env.*
+!.env.example
+.vercel

@@ -84,6 +84,29 @@ Set Vite's `base` option in `vite.config.ts` to the repository path when
 publishing from a project subpath. Static asset paths resolve against Vite's
 base URL. Build with `npm run build` and publish the contents of `dist/`.
 
+## Contact form setup
+
+The form posts to [`api/contact.ts`](./api/contact.ts), a Vercel serverless
+function that emails each enquiry with [Resend](https://resend.com). It
+validates on the server, drops honeypot hits, needs 3s of fill time, allows 3
+messages per IP per 10 minutes (in memory, per instance) and only accepts
+requests from the live site or localhost.
+
+1. Create a free Resend account, then **API Keys → Create API Key**
+   (sending access is enough). Copy the `re_...` key.
+2. In Vercel: **Project → Settings → Environment Variables**, add
+   `RESEND_API_KEY` (the key) and `CONTACT_TO_EMAIL` (where mail should land).
+   Apply to Production and Preview, then **redeploy**; variables only reach new
+   deployments.
+3. Mail is sent from `onboarding@resend.dev`, which Resend only lets deliver to
+   the email address you signed up with. To send to any address, verify your
+   own domain in Resend and change `from` in `api/contact.ts`.
+4. Locally: copy `.env.example` to `.env.local`, fill both values, then run
+   `npx vercel dev` (it serves the site and `/api/contact` together; plain
+   `npm run dev` has no API). Sign in and link the project when prompted.
+
+Also add any new production domain to `ALLOWED_ORIGINS` in `api/contact.ts`.
+
 ## Notes and TODOs
 
 - Dark theme is the default; the selected theme is saved in local storage.
