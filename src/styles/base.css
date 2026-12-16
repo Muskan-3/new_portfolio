@@ -335,7 +335,7 @@ img {
   transform-origin: 0 50%;
 }
 #skills-grid {
-  scroll-margin-top: 120px;
+  scroll-margin-top: var(--header-h);
 }
 
 /* ---------- Section header ---------- */
