@@ -4,12 +4,12 @@ import { saveData } from '../lib/lite';
 import { lockScroll } from '../lib/lenis';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
-// Timeline (seconds). Full: fade-in 0-0.5, swarm 0.5-3.2, hold >= 1.4,
-// release 1.1 + 0.5 stagger, background fades from release + 0.3.
-const SWARM_AT = 0.5;
-const FORMED_MIN = 3.2;
-const GIVE_UP = 4.5; // never wait for readiness longer than this
-const HOLD = 1.4;
+// Timeline (seconds). Full: fade-in 0-0.6, swarm 0.2-2.4 (sweeps left to
+// right), hold >= 0.7, release 0.9 + 0.4 stagger, background fades after.
+const SWARM_AT = 0.2;
+const FORMED_MIN = 2.4;
+const GIVE_UP = 3.4; // never wait for readiness longer than this
+const HOLD = 0.7;
 const SEEN_KEY = 'ms-preloader-seen';
 const TAU = Math.PI * 2;
 
@@ -57,10 +57,10 @@ function sample(w: number, h: number, mobile: boolean, font: string) {
   g.fillStyle = '#f00';
   g.fillText('.', x0 + wMS, baseline);
   const data = g.getImageData(0, 0, w, h).data;
-  const max = mobile ? 800 : 1500;
+  const max = mobile ? 1800 : 3600;
   let pts: number[] = [];
   // the smallest grid step that keeps the count inside the budget
-  for (let step = mobile ? 4 : 3; step < 30; step += 0.5) {
+  for (let step = mobile ? 3 : 2.5; step < 30; step += 0.5) {
     pts = [];
     for (let y = step / 2; y < h; y += step) {
       for (let x = step / 2; x < w; x += step) {
@@ -156,9 +156,8 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
         RDX = F(),
         RDY = F(),
         RDL = F();
-      let EZ = new Uint8Array(0);
-      let DOT = EZ,
-        AL = EZ;
+      let DOT = new Uint8Array(0);
+      let AL = DOT;
       const G = [0, 0, 0, 0]; // group start indices: fg, teal, red
       let W = 0;
       let H = 0;
@@ -198,7 +197,6 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
             mk(),
           ];
           [OX, OY, RK, RDX, RDY, RDL] = [mk(), mk(), mk(), mk(), mk(), mk()];
-          EZ = new Uint8Array(n);
           DOT = new Uint8Array(n);
           AL = new Uint8Array(n);
           P = n;
@@ -225,17 +223,16 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
           const dx = TX[i] - sx;
           const dy = TY[i] - sy;
           const len = Math.hypot(dx, dy) || 1;
-          const off = (Math.random() - 0.5) * 2 * len * 0.35;
+          const off = (Math.random() - 0.5) * 2 * len * 0.25;
           SX[i] = sx;
           SY[i] = sy;
           CX[i] = (sx + TX[i]) / 2 - (dy / len) * off;
           CY[i] = (sy + TY[i]) / 2 + (dx / len) * off;
-          DL[i] = Math.random() * 1.1;
-          DU[i] = 1.4 + Math.random() * 0.8;
-          EZ[i] = Math.random() < 0.5 ? 1 : 0;
+          DL[i] = (TX[i] / W) * 0.55 + Math.random() * 0.2; // a soft left-to-right sweep
+          DU[i] = 1.0 + Math.random() * 0.5;
           RK[i] = Math.random();
           PH[i] = Math.random() * TAU;
-          SZ[i] = (1.5 + Math.random()) * 0.9;
+          SZ[i] = (1.2 + Math.random() * 0.9) * 0.9;
           DOT[i] = i >= G[2] && pts[order[i] * 3 + 2] === 1 ? 1 : 0;
           X[i] = sx;
           Y[i] = sy;
@@ -317,11 +314,11 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
               hold: 0.6,
             }
           : {
-              life: 1.1,
-              stag: 0.5,
-              bgOff: 0.3,
-              bgDur: 1.3,
-              reveal: 0.6,
+              life: 0.9,
+              stag: 0.4,
+              bgOff: 0.2,
+              bgDur: 1.1,
+              reveal: 0.45,
               hold: HOLD,
             };
         const endAfter = rel.life + rel.stag;
@@ -379,7 +376,7 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
           // the name is already showing: index.html paints it first
           [canvas, ...root.querySelectorAll('.pl-bar, .pl-skip')],
           { opacity: 0 },
-          { opacity: 1, duration: quick ? 0.4 : 0.5, ease: 'power1.out' },
+          { opacity: 1, duration: quick ? 0.4 : 0.6, ease: 'power1.out' },
         );
 
         let T = 0; // our own clock: advances by the clamped dt only
@@ -395,21 +392,20 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
 
         const startRelease = () => {
           releaseAt = T;
-          let maxD = 1;
+          let lo = Infinity;
+          let hi = -Infinity;
           for (let i = 0; i < P; i++) {
             SX[i] = X[i];
             SY[i] = Y[i];
-            const d = Math.hypot(X[i] - cx, Y[i] - cy);
-            if (d > maxD) maxD = d;
+            lo = Math.min(lo, X[i]);
+            hi = Math.max(hi, X[i]);
           }
+          const span = Math.max(1, hi - lo);
           for (let i = 0; i < P; i++) {
-            const dx = SX[i] - cx;
-            const dy = SY[i] - cy;
-            const d = Math.hypot(dx, dy) || 1;
-            const dist = 150 + Math.random() * 230;
-            RDX[i] = (dx / d) * dist;
-            RDY[i] = (dy / d) * dist - 40; // dust rising
-            RDL[i] = (d / maxD) * rel.stag; // centre first, edges last
+            // lifts off like dust in a breeze, in the order it arrived
+            RDX[i] = 20 + Math.random() * 90;
+            RDY[i] = -20 - Math.random() * 100;
+            RDL[i] = ((SX[i] - lo) / span) * rel.stag;
           }
         };
 
@@ -448,8 +444,9 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
             const s = 1 + 0.02 * smooth(hold);
             pulseScale =
               1 +
-              0.7 *
-                Math.sin(Math.PI * clamp((T - formedAt - 0.35) / 0.8)) *
+              0.35 *
+                Math.sin(Math.PI * clamp((T - formedAt) / (rel.hold + 0.1))) **
+                  2 *
                 Number(formedAt >= 0);
             const settle = 1 - Math.exp(-6 * dt);
             for (let i = 0; i < P; i++) {
@@ -458,19 +455,15 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
                 continue;
               }
               const x = instant ? 1 : clamp((T - SWARM_AT - DL[i]) / DU[i]);
-              const u = EZ[i]
-                ? x >= 1
-                  ? 1
-                  : 1 - Math.pow(2, -10 * x)
-                : 1 - Math.pow(1 - x, 3);
+              const u = 1 - Math.pow(1 - x, 3);
               const a = (1 - u) * (1 - u);
               const b = 2 * (1 - u) * u;
               const c = u * u;
               let px = a * SX[i] + b * CX[i] + c * TX[i];
               let py = a * SY[i] + b * CY[i] + c * TY[i];
-              // slow breathing (max 0.8px), faded in as the particle lands
-              px += Math.sin(T * 1.3 + PH[i]) * 0.8 * u;
-              py += Math.cos(T * 1.1 + PH[i]) * 0.8 * u;
+              // slow breathing (max 1.2px), faded in as the particle lands
+              px += Math.sin(T * 1.1 + PH[i]) * 1.2 * u;
+              py += Math.cos(T * 0.9 + PH[i]) * 1.2 * u;
               // mouse repel, easing back smoothly
               let tox = 0;
               let toy = 0;
@@ -495,7 +488,7 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
             return;
           }
 
-          // soft release: drift outward along the radius, fade in the last 60%
+          // soft release: a left-to-right drift up and away, fading as it goes
           const tr = T - releaseAt;
           if (!uiFaded) {
             uiFaded = true;
@@ -503,6 +496,8 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
           }
           if (!bgFaded && tr >= rel.bgOff) {
             bgFaded = true;
+            // .pl-bg is the backdrop now; the root's own colour would hide the page
+            root.style.background = 'transparent';
             if (bg)
               gsap.to(bg, {
                 opacity: 0,
@@ -517,10 +512,10 @@ export default function Preloader({ onReveal }: { onReveal: () => void }) {
               continue;
             }
             const x = clamp((tr - RDL[i]) / rel.life);
-            const e = 1 - (1 - x) * (1 - x);
+            const e = smooth(x);
             X[i] = SX[i] + RDX[i] * e;
             Y[i] = SY[i] + RDY[i] * e;
-            AL[i] = Math.round(7 * (1 - clamp((x - 0.4) / 0.6)));
+            AL[i] = Math.round(7 * (1 - smooth((x - 0.15) / 0.85)));
           }
           pulseScale = 1;
           paint(true);
