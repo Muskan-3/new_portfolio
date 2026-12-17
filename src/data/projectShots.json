@@ -1,0 +1,58 @@
+{
+  "kvs-kabaddi-academy": {
+    "src": "projects/kvs-kabaddi-academy.webp",
+    "src640": "projects/kvs-kabaddi-academy-640.webp",
+    "width": 1280,
+    "height": 691,
+    "kind": "thumbnail"
+  },
+  "zorko": {
+    "src": "projects/zorko.webp",
+    "src640": "projects/zorko-640.webp",
+    "width": 1280,
+    "height": 681,
+    "kind": "thumbnail"
+  },
+  "savitri-dental-hospital-maxillofacial-centre": {
+    "src": "projects/savitri-dental-hospital-maxillofacial-centre.webp",
+    "src640": "projects/savitri-dental-hospital-maxillofacial-centre-640.webp",
+    "width": 1280,
+    "height": 4444,
+    "kind": "captured"
+  },
+  "optimizewitharpit": {
+    "src": "projects/optimizewitharpit.webp",
+    "src640": "projects/optimizewitharpit-640.webp",
+    "width": 1280,
+    "height": 4444,
+    "kind": "captured"
+  },
+  "mint-media": {
+    "src": "projects/mint-media.webp",
+    "src640": "projects/mint-media-640.webp",
+    "width": 1280,
+    "height": 668,
+    "kind": "thumbnail"
+  },
+  "workshop-for-excel-course": {
+    "src": "projects/workshop-for-excel-course.webp",
+    "src640": "projects/workshop-for-excel-course-640.webp",
+    "width": 1280,
+    "height": 4444,
+    "kind": "captured"
+  },
+  "folklane": {
+    "src": "projects/folklane.webp",
+    "src640": "projects/folklane-640.webp",
+    "width": 1280,
+    "height": 701,
+    "kind": "thumbnail"
+  },
+  "niks-lubrication-pump-systems": {
+    "src": "projects/niks-lubrication-pump-systems.webp",
+    "src640": "projects/niks-lubrication-pump-systems-640.webp",
+    "width": 1280,
+    "height": 4444,
+    "kind": "captured"
+  }
+}

@@ -30,7 +30,9 @@ export default function Cursor() {
     const ringX = gsap.quickTo(ring, 'x', trail);
     const ringY = gsap.quickTo(ring, 'y', trail);
 
+    const label = ring.querySelector<HTMLElement>('.cursor-label');
     let state = '';
+    let labelText = '';
     let shown = false;
     const move = (event: PointerEvent) => {
       if (!shown) {
@@ -44,13 +46,21 @@ export default function Cursor() {
       ringX(event.clientX);
       ringY(event.clientY);
       const target = event.target instanceof Element ? event.target : null;
+      const labelled = target?.closest<HTMLElement>('[data-cursor-label]');
       const next = target?.closest('input, textarea, select')
         ? 'text'
-        : target?.closest('a, button, label, [role="button"]')
-          ? 'link'
-          : target?.closest('h1, h2, h3, h4, h5, h6')
-            ? 'heading'
-            : '';
+        : labelled
+          ? 'label'
+          : target?.closest('a, button, label, [role="button"]')
+            ? 'link'
+            : target?.closest('h1, h2, h3, h4, h5, h6')
+              ? 'heading'
+              : '';
+      const text = labelled?.dataset.cursorLabel ?? '';
+      if (label && text !== labelText) {
+        label.textContent = text;
+        labelText = text;
+      }
       if (next !== state) {
         ring.dataset.state = next;
         dot.dataset.state = next;
@@ -75,6 +85,7 @@ export default function Cursor() {
     <>
       <div className="cursor-ring" ref={ringRef} aria-hidden="true">
         <i />
+        <b className="cursor-label" />
       </div>
       <div className="cursor-dot" ref={dotRef} aria-hidden="true">
         <i />

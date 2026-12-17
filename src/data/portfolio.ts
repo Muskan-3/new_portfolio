@@ -174,8 +174,7 @@ export const portfolio = {
   contact: {
     email: 'shrivastavamuskan05@gmail.com',
     phone: '+91 90655 62136',
-    resume:
-      'https://muskan-portfolio-mr92.onrender.com/My-Portfolio/fULLsTACK.pdf',
+    resume: '/resume.pdf',
     resumeFile: 'resume.pdf',
     availability:
       'Open to remote internships, freelance projects, and collaborations.',
